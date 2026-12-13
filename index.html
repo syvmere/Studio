@@ -19,24 +19,24 @@
   .dot{width:10px;height:10px;border-radius:50%;background:var(--no);display:inline-block;flex-shrink:0}
   .dot.ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
   .row{display:flex;align-items:center;gap:5px}
-  .btn{background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 9px;border-radius:8px;font-size:12px;cursor:pointer;white-space:nowrap}
+  .btn{background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:9px;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:34px}
   .btn.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
   .card{display:flex;align-items:center;gap:10px;background:var(--inp);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
-  .ico{font-size:1.3rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.12);border-radius:10px;flex-shrink:0;overflow:hidden;font-weight:700}
+  .ico{font-size:1.3rem;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.12);border-radius:10px;flex-shrink:0;overflow:hidden;font-weight:700}
   .ico img{width:100%;height:100%;object-fit:cover}
   .info{flex:1;min-width:0}
   .tag{font-size:10.5px;padding:1px 6px;border-radius:10px;background:rgba(74,124,89,.18);color:var(--gn);font-weight:700}
   .tag.w{background:rgba(217,119,6,.18);color:#d97706}
   .add{width:100%;padding:10px;background:rgba(128,128,128,.08);border:1px dashed var(--ac);border-radius:10px;color:var(--ac);font-weight:700;font-size:13px;margin:4px 0 14px;cursor:pointer}
-  textarea,input{width:100%;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:13px}
+  textarea,input{width:100%;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:9px;padding:8px;font-size:13.5px}
   .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;align-items:center;justify-content:center;padding:14px}
   .mbox{background:var(--card);color:var(--txt);border:1px solid var(--bd);border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
   .c-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12.5px}
   input[type="color"]{width:44px;height:28px;border:none;background:none;padding:0}
   .fnav{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:80}
-  .fbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--txt);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+  .fbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--txt);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
   #view{display:none;position:fixed;inset:0;background:var(--bg);z-index:99;flex-direction:column}
-  #vbar{height:44px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+  #vbar{height:46px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px}
   #vframe{flex:1;width:100%;border:none;background:#fff}
 </style>
 </head>
@@ -44,17 +44,17 @@
 <div class="app">
   <header>
     <div onclick="editTitle()" style="min-width:0;cursor:pointer">
-      <div class="title">🧰 <span id="h-t">創作工具箱</span> <span class="dot" id="dot" title="離線狀態檢測燈"></span></div>
-      <div class="sub" id="h-s">點標題改名・純離線創作工作台</div>
+      <div class="title">🧰 <span id="h-t">Studio</span> <span class="dot" id="dot" title="離線安全狀態燈"></span></div>
+      <div class="sub" id="h-s">by syv mere</div>
     </div>
     <div class="row">
       <button class="btn" onclick="openM('pal')">🎨 調色</button>
       <button class="btn" onclick="openM('hub')">⇄ 轉接</button>
-      <button class="btn pri" onclick="addT()">＋ 工具</button>
+      <button class="btn pri" onclick="editT(-1)">＋ 工具</button>
     </div>
   </header>
   <div id="list"></div>
-  <button class="add" onclick="addT()">＋ 新增自訂工具卡片</button>
+  <button class="add" onclick="editT(-1)">＋ 新增自訂工具卡片</button>
   <input type="file" id="fp" hidden>
   <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:700">
     <span>📝 隨手靈感便籤（自動存檔）</span>
@@ -63,10 +63,22 @@
   <textarea id="memo" rows="4" placeholder="記下突如其來的劇情靈感、設定草稿..."></textarea>
 </div>
 <div class="fnav"><button class="fbtn" onclick="goY(0)">↑</button><button class="fbtn" onclick="goY(1)">↓</button></div>
+<div class="modal" id="ed-m" onclick="if(event.target===this)closeM('ed-m')">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="ed-hd">✏️ 編輯工具卡片</b><button class="btn" onclick="closeM('ed-m')">✕</button></div>
+    <input id="ed-n" placeholder="工具名稱（如：Map）" style="margin-bottom:6px">
+    <input id="ed-d" placeholder="簡短說明（如：世界觀地圖製作器）" style="margin-bottom:6px">
+    <div class="row" style="margin-bottom:10px">
+      <input id="ed-i" placeholder="Emoji / 簡稱 / 圖片網址" style="flex:1">
+      <label class="btn" style="margin:0;display:flex;align-items:center">🖼 選圖<input type="file" accept="image/*" hidden onchange="pickIco(this)"></label>
+    </div>
+    <button class="btn pri" style="width:100%" onclick="saveT()">💾 儲存設定</button>
+  </div>
+</div>
 <div class="modal" id="pal" onclick="if(event.target===this)closeM('pal')">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🎨 全站同步調色盤</b><button class="btn" onclick="closeM('pal')">✕</button></div>
-    <p style="font-size:11.5px;color:var(--sub);margin-bottom:8px">調整後全工作室（中控台、百科、寫作、地圖）自動同步統一色系！</p>
+    <p style="font-size:11.5px;color:var(--sub);margin-bottom:8px">調整後全工作室（Studio、Map、Write、Reader、Wiki）自動同步統一色系！</p>
     <div class="row" style="margin-bottom:10px;flex-wrap:wrap">
       <button class="btn" onclick="preset('cream')">📜 經典米杏</button>
       <button class="btn" onclick="preset('dark')">🌙 深夜護眼</button>
@@ -81,8 +93,6 @@
     <button class="btn pri" style="width:100%;margin-top:8px" onclick="closeM('pal')">完成調色</button>
   </div>
 </div>
-
-
 <div class="modal" id="hub" onclick="if(event.target===this)closeM('hub')">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⇄ 萬能資料轉接中心</b><button class="btn" onclick="closeM('hub')">✕</button></div>
@@ -106,11 +116,9 @@
     </div>
   </div>
 </div>
-<div id="view"><div id="vbar"><button class="btn" onclick="clsV()">← 返回中控台</button><b id="vt"></b><button class="btn" id="vext">↗ 獨立分頁</button></div><iframe id="vframe"></iframe></div>
-
-
+<div id="view"><div id="vbar"><button class="btn" onclick="clsV()">← 返回 Studio</button><b id="vt"></b><button class="btn" id="vext">↗ 獨立分頁</button></div><iframe id="vframe"></iframe></div>
 <script>
-const K={cfg:"ws_cfg_v4",h:"ws_h2",m:"ws_m1",th:"studio_theme_sync_v1"};
+const K={cfg:"ws_cfg_v6",h:"ws_h2",m:"ws_m1",th:"studio_theme_sync_v1"};
 const PRESETS={
   cream:{bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},
   dark:{bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},
@@ -118,32 +126,30 @@ const PRESETS={
   sakura:{bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}
 };
 let cfg=JSON.parse(localStorage.getItem(K.cfg)||"null")||{
-  title:"創作工具箱",sub:"點標題改名・純離線創作工作台",
+  title:"Studio",sub:"by syv mere",
   tools:[
-    {id:"map",t:"世界觀地圖引擎",d:"大陸板塊與城邦座標",i:"🗺️"},
-    {id:"write",t:"自由書櫃寫作空間",d:"多層級大綱與設定集",i:"📚"},
-    {id:"wiki",t:"萬物百科",d:"萬物皆可成詞條的知識庫",i:"📖"}
+    {id:"map",t:"Map",d:"世界觀地圖製作器",i:"🗺️",src:"map.html"},
+    {id:"write",t:"Write",d:"自由書櫃寫作空間",i:"🖋️",src:"write.html"},
+    {id:"reader",t:"Reader",d:"輕小說電子書閱讀器",i:"📕",src:"reader.html"},
+    {id:"wiki",t:"Wiki",d:"萬物皆可成詞條",i:"📖",src:"wiki.html"}
   ]
 };
-let th=JSON.parse(localStorage.getItem(K.th)||"null")||{...PRESETS.cream};
+let th=JSON.parse(localStorage.getItem(K.th)||"null")||{...PRESETS.cream},editIdx=-1,mode="bind",pid=null;
 const saveCfg=()=>localStorage.setItem(K.cfg,JSON.stringify(cfg));
 const saveTh=()=>{localStorage.setItem(K.th,JSON.stringify(th));applyUI();};
 const getH=()=>JSON.parse(localStorage.getItem(K.h)||"{}");
 const goY=b=>{window.scrollTo({top:b?document.body.scrollHeight:0,behavior:"smooth"});};
-let mode="bind",pid=null;
 function applyUI(){
-  const c=Object.assign({},PRESETS.cream,th);
-  const r=document.documentElement.style;
+  const c=Object.assign({},PRESETS.cream,th),r=document.documentElement.style;
   ["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));
   ["bg","card","txt","ac","gn"].forEach(k=>{const el=document.getElementById("c-"+k);if(el)el.value=c[k];});
-  document.getElementById("h-t").textContent=cfg.title;
-  document.getElementById("h-s").textContent=cfg.sub;
+  document.getElementById("h-t").textContent=cfg.title;document.getElementById("h-s").textContent=cfg.sub;
 }
-function renderIcon(i){if(!i)return"🛠️";return(i.startsWith("http")||i.startsWith("data:"))?`<img src="${i}">`:i;}
+function renderIcon(i){return!i?"🛠️":(i.startsWith("http")||i.startsWith("data:"))?`<img src="${i}">`:i;}
 function draw(){
   applyUI();const box=document.getElementById("list"),h=getH();box.innerHTML="";
   cfg.tools.forEach((x,idx)=>{
-    const ok=!!h[x.id],d=document.createElement("div");d.className="card";d.onclick=()=>run(x);
+    const ok=!!h[x.id]||!!x.src,d=document.createElement("div");d.className="card";d.onclick=()=>run(x);
     d.innerHTML=`<div class="ico">${renderIcon(x.i)}</div><div class="info"><b>${x.t}</b> <span class="tag ${ok?'':'w'}">${ok?'已就緒':'待綁定'}</span><div style="font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${x.d}</div></div><div class="row" onclick="event.stopPropagation()"><button class="btn" onclick="mv(${idx},-1)">↑</button><button class="btn" onclick="editT(${idx})">✎</button><button class="btn" onclick="bind('${x.id}')">📂</button><button class="btn" style="color:var(--no)" onclick="del(${idx})">✕</button></div>`;
     box.appendChild(d);
   });
@@ -154,54 +160,21 @@ function preset(n){th={...PRESETS[n]};saveTh();}
 function setC(k,v){th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";saveTh();}
 function editTitle(){const t=prompt("修改主標題：",cfg.title);if(t!==null&&t.trim())cfg.title=t.trim();const s=prompt("修改副標題：",cfg.sub);if(s!==null)cfg.sub=s.trim();saveCfg();draw();}
 function mv(i,dir){const j=i+dir;if(j<0||j>=cfg.tools.length)return;[cfg.tools[i],cfg.tools[j]]=[cfg.tools[j],cfg.tools[i]];saveCfg();draw();}
-function editT(i){const x=cfg.tools[i],t=prompt("工具名稱：",x.t);if(!t)return;x.t=t;x.d=prompt("簡短說明：",x.d)||"";x.i=prompt("自訂圖示（Emoji / 簡稱 / 圖片網址）：",x.i)||"🛠️";saveCfg();draw();}
-function addT(){const t=prompt("新工具名稱：");if(!t)return;const d=prompt("簡短說明：")||"自訂離線工具",i=prompt("自訂圖示（Emoji / 簡稱 / 圖片網址）：")||"🛠️",id="t_"+Date.now();cfg.tools.push({id,t,d,i});saveCfg();draw();if(confirm("現在選取 HTML 檔案綁定嗎？"))bind(id);}
+function editT(i){editIdx=i;const x=i>=0?cfg.tools[i]:{t:"",d:"",i:"🛠️"};document.getElementById("ed-hd").textContent=i>=0?"✏️ 編輯工具卡片":"➕ 新增工具卡片";document.getElementById("ed-n").value=x.t;document.getElementById("ed-d").value=x.d;document.getElementById("ed-i").value=x.i;openM("ed-m");}
+function pickIco(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=96;c.height=96;c.getContext("2d").drawImage(im,0,0,96,96);document.getElementById("ed-i").value=c.toDataURL("image/png");};im.src=ev.target.result;};r.readAsDataURL(f);inp.value="";}
+function saveT(){const t=document.getElementById("ed-n").value.trim();if(!t)return alert("請輸入工具名稱");const d=document.getElementById("ed-d").value.trim()||"自訂離線工具",i=document.getElementById("ed-i").value.trim()||"🛠️";if(editIdx>=0){Object.assign(cfg.tools[editIdx],{t,d,i});}else{const id="t_"+Date.now();cfg.tools.push({id,t,d,i});if(confirm("現在選取 HTML 檔案綁定嗎？"))setTimeout(()=>bind(id),100);}saveCfg();draw();closeM("ed-m");}
 function del(i){if(!confirm(`確定移除「${cfg.tools[i].t}」？`))return;const id=cfg.tools[i].id;cfg.tools.splice(i,1);saveCfg();const h=getH();delete h[id];localStorage.setItem(K.h,JSON.stringify(h));draw();}
 function bind(id){mode="bind";pid=id;document.getElementById("fp").click();}
 function impFile(){mode="hub";document.getElementById("fp").click();}
-document.getElementById("fp").onchange=e=>{
-  const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=ev=>{const txt=ev.target.result;if(mode==="bind"&&pid){try{const h=getH();h[pid]=txt;localStorage.setItem(K.h,JSON.stringify(h));draw();alert("✅ 綁定成功！");}catch{alert("⚠️ 檔案過大無法快取");}}else smartParse(txt,f.name);e.target.value="";};
-  r.readAsText(f,"UTF-8");
-};
-function run(x){const code=getH()[x.id];if(!code){if(confirm("尚未綁定檔案，現在選取嗎？"))bind(x.id);return;}const url=URL.createObjectURL(new Blob([code],{type:"text/html;charset=utf-8"}));document.getElementById("vt").textContent=x.t;document.getElementById("vframe").src=url;document.getElementById("vext").onclick=()=>window.open(url,"_blank");document.getElementById("view").style.display="flex";}
+document.getElementById("fp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const txt=ev.target.result;if(mode==="bind"&&pid){try{const h=getH();h[pid]=txt;localStorage.setItem(K.h,JSON.stringify(h));draw();alert("✅ 綁定成功！");}catch{alert("⚠️ 檔案過大無法快取");}}else smartParse(txt,f.name);e.target.value="";};r.readAsText(f,"UTF-8");};
+function run(x){const code=getH()[x.id];if(code){openV(x.t,URL.createObjectURL(new Blob([code],{type:"text/html;charset=utf-8"})));return;}if(x.src){openV(x.t,x.src);return;}if(confirm("尚未綁定檔案，現在選取嗎？"))bind(x.id);}
+function openV(t,u){document.getElementById("vt").textContent=t;document.getElementById("vframe").src=u;document.getElementById("vext").onclick=()=>window.open(u,"_blank");document.getElementById("view").style.display="flex";}
 function clsV(){document.getElementById("view").style.display="none";document.getElementById("vframe").src="about:blank";}
-function dlFile(content,mime,ext){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=`Studio_${new Date().toISOString().slice(0,10)}.${ext}`;a.click();}
-function doExport(type){
-  const out={_ws_pack:1,title:cfg.title,sub:cfg.sub};
-  if(document.getElementById("ex-ui").checked)out.theme=th;
-  if(document.getElementById("ex-list").checked)out.tools=cfg.tools;
-  if(document.getElementById("ex-code").checked)out.codes=getH();
-  if(document.getElementById("ex-memo").checked)out.memo=m.value;
-  if(type==="txt"){const str=JSON.stringify(out);const box=document.getElementById("imp-box");box.value=str;box.select();try{navigator.clipboard.writeText(str);}catch{}alert("📋 代碼已產生並複製！");}
-  else if(type==="json")dlFile(JSON.stringify(out,null,2),"application/json","json");
-  else if(type==="md"){let md=`# 🧰 ${cfg.title}\n\n`+(out.tools?`## 工具清單\n`+out.tools.map(t=>`- **${t.t}**：${t.d}`).join("\n")+"\n\n":"")+(out.memo?`## 隨手靈感便籤\n${out.memo}`:"");dlFile(md,"text/markdown;charset=utf-8","md");}
-  else{let tx=`【${cfg.title}】\n`+(out.tools?out.tools.map(t=>`・${t.t}：${t.d}`).join("\n")+"\n\n":"")+(out.memo||"");dlFile(tx,"text/plain;charset=utf-8","txt");}
-}
-function doImportText(){const raw=document.getElementById("imp-box").value.trim();if(!raw)return alert("請先貼上內容！");smartParse(raw,"貼上內容");document.getElementById("imp-box").value="";}
-function smartParse(raw,srcName){
-  try{
-    const obj=JSON.parse(raw);
-    if(obj.theme||obj.colors){th=Object.assign({},PRESETS.cream,obj.theme||obj.colors);saveTh();}
-    if(obj._ws_pack||obj.tools||obj.memo!==undefined){
-      if(obj.title)cfg.title=obj.title;if(obj.sub)cfg.sub=obj.sub;
-      if(Array.isArray(obj.tools)){const mg=confirm("偵測到工具清單！按「確定」合併新增，按「取消」覆蓋還原：");cfg.tools=mg?[...cfg.tools,...obj.tools]:obj.tools;}
-      if(obj.codes){const h=Object.assign(getH(),obj.codes);localStorage.setItem(K.h,JSON.stringify(h));}
-      if(obj.memo!==undefined){m.value=m.value?m.value+"\n"+obj.memo:obj.memo;localStorage.setItem(K.m,m.value);}
-      saveCfg();draw();closeM("hub");return alert("✅ 封包匯入成功！全站色系已同步！");
-    }
-    if(obj.groups&&obj.wikis){const g=obj.curGroup||obj.groups[0];const sum=(obj.wikis[g]||[]).map(w=>`・【${w.name}】${(w.blocks?.[0]?.b||"").slice(0,40)}`).join("\n");m.value=(m.value?m.value+"\n\n":"")+`📖 來自萬物百科《${g}》：\n`+sum;localStorage.setItem(K.m,m.value);closeM("hub");return alert(`📖 已將百科《${g}》摘要收入便籤！`);}
-    if(obj.bs||obj.book){const b=obj.book||obj.bs[0];m.value=(m.value?m.value+"\n\n":"")+`📚 來自寫作空間《${b.n}》：\n`+(b.s||[]).map(s=>`・${s.t}`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert(`📚 已將《${b.n}》章節目錄收入便籤！`);}
-    if(Array.isArray(obj.pins)){m.value=(m.value?m.value+"\n\n":"")+`🗺️ 來自世界地圖地標：\n`+obj.pins.map(p=>`・${p.n}（${p.c||"地標"}）`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert("🗺️ 已將地圖地標清單收入便籤！");}
-  }catch{}
-  if(raw.includes("<html")||raw.includes("<!DOCTYPE")||raw.includes("<script")){
-    const id="t_"+Date.now(),name=prompt("偵測到 HTML 工具，請命名：",srcName.replace(/\.html?$/i,""))||"新工具";
-    cfg.tools.push({id,t:name,d:"從轉接中心匯入",i:"🧩"});const h=getH();h[id]=raw;localStorage.setItem(K.h,JSON.stringify(h));saveCfg();draw();closeM("hub");return alert(`✅ 已建立並綁定「${name}」！`);
-  }
-  m.value=m.value?m.value+"\n"+raw:raw;localStorage.setItem(K.m,m.value);closeM("hub");alert("✅ 已將文字內容追加至隨手便籤！");
-}
-const m=document.getElementById("memo");m.value=localStorage.getItem(K.m)||"";
-m.oninput=()=>localStorage.setItem(K.m,m.value);
+function dlFile(c,m,e){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:m}));a.download=`Studio_${new Date().toISOString().slice(0,10)}.${e}`;a.click();}
+function doExport(type){const out={_ws_pack:1,title:cfg.title,sub:cfg.sub};if(document.getElementById("ex-ui").checked)out.theme=th;if(document.getElementById("ex-list").checked)out.tools=cfg.tools;if(document.getElementById("ex-code").checked)out.codes=getH();if(document.getElementById("ex-memo").checked)out.memo=m.value;if(type==="txt"){const s=JSON.stringify(out),b=document.getElementById("imp-box");b.value=s;b.select();try{navigator.clipboard.writeText(s);}catch{}alert("📋 代碼已產生並複製！");}else if(type==="json")dlFile(JSON.stringify(out,null,2),"application/json","json");else if(type==="md")dlFile(`# 🧰 ${cfg.title}\n\n`+(out.tools?`## 工具清單\n`+out.tools.map(t=>`- **${t.t}**：${t.d}`).join("\n")+"\n\n":"")+(out.memo?`## 隨手靈感便籤\n${out.memo}`:""),"text/markdown;charset=utf-8","md");else dlFile(`【${cfg.title}】\n`+(out.tools?out.tools.map(t=>`・${t.t}：${t.d}`).join("\n")+"\n\n":"")+(out.memo||""),"text/plain;charset=utf-8","txt");}
+function doImportText(){const r=document.getElementById("imp-box").value.trim();if(!r)return alert("請先貼上內容！");smartParse(r,"貼上內容");document.getElementById("imp-box").value="";}
+function smartParse(raw,src){try{const o=JSON.parse(raw);if(o.theme||o.colors){th=Object.assign({},PRESETS.cream,o.theme||o.colors);saveTh();}if(o._ws_pack||o.tools||o.memo!==undefined){if(o.title)cfg.title=o.title;if(o.sub)cfg.sub=o.sub;if(Array.isArray(o.tools))cfg.tools=confirm("偵測到工具清單！按「確定」合併新增，按「取消」覆蓋還原：")?[...cfg.tools,...o.tools]:o.tools;if(o.codes){const h=Object.assign(getH(),o.codes);localStorage.setItem(K.h,JSON.stringify(h));}if(o.memo!==undefined){m.value=m.value?m.value+"\n"+o.memo:o.memo;localStorage.setItem(K.m,m.value);}saveCfg();draw();closeM("hub");return alert("✅ 封包匯入成功！");}if(o.groups&&o.wikis){const g=o.curGroup||o.groups[0];m.value=(m.value?m.value+"\n\n":"")+`📖 來自百科《${g}》：\n`+(o.wikis[g]||[]).map(w=>`・【${w.name}】${(w.blocks?.[0]?.b||"").slice(0,40)}`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert(`📖 已收入百科《${g}》摘要！`);}if(o.bs||o.book){const b=o.book||o.bs[0];m.value=(m.value?m.value+"\n\n":"")+`📚 來自寫作《${b.n}》：\n`+(b.s||[]).map(s=>`・${s.t}`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert(`📚 已收入《${b.n}》目錄！`);}if(Array.isArray(o.pins)){m.value=(m.value?m.value+"\n\n":"")+`🗺️ 來自地圖：\n`+o.pins.map(p=>`・${p.n}（${p.c||"地標"}）`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert("🗺️ 已收入地圖地標！");}}catch{}if(raw.includes("<html")||raw.includes("<!DOCTYPE")||raw.includes("<script")){const id="t_"+Date.now(),nm=prompt("偵測到 HTML 工具，請命名：",src.replace(/\.html?$/i,""))||"新工具";cfg.tools.push({id,t:nm,d:"從轉接中心匯入",i:"🧩"});const h=getH();h[id]=raw;localStorage.setItem(K.h,JSON.stringify(h));saveCfg();draw();closeM("hub");return alert(`✅ 已建立並綁定「${nm}」！`);}m.value=m.value?m.value+"\n"+raw:raw;localStorage.setItem(K.m,m.value);closeM("hub");alert("✅ 已追加至隨手便籤！");}
+const m=document.getElementById("memo");m.value=localStorage.getItem(K.m)||"";m.oninput=()=>localStorage.setItem(K.m,m.value);
 function clrM(){if(m.value&&confirm("確定清空便籤？")){m.value="";localStorage.removeItem(K.m);}}
 try{localStorage.setItem("_t","1");localStorage.removeItem("_t");document.getElementById("dot").classList.add("ok");}catch{}
 draw();
