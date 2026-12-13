@@ -1,0 +1,500 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Map</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{--bg:#f5f0e6;--card:#fbf8f3;--bd:#dcd2be;--txt:#3d352e;--sub:#786c5e;--ac:#8c7355;--gn:#4a7c59;--no:#dc2626;--inp:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;overflow-x:hidden}
+.top{background:var(--card);border-bottom:1px solid var(--bd);padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;z-index:20}
+.title{font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--no);display:inline-block;flex-shrink:0}
+.dot.ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.dk,.ly,.fl{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ly{background:rgba(128,128,128,.08);border-bottom:1px solid var(--bd);padding:5px;z-index:20}
+.fl{background:rgba(128,128,128,.04);border-bottom:1px solid var(--bd);padding:4px 6px;z-index:20}
+.btn,.lt,.ftab{background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:12px;padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
+.lt{border-radius:16px}
+.ftab{border-radius:14px;font-size:11.5px;opacity:.45;text-decoration:line-through}
+.ftab.on{opacity:1;text-decoration:none;background:rgba(74,124,89,.18);color:var(--gn);border-color:var(--gn);font-weight:700}
+.btn.act,.lt.act{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.ban{position:fixed;top:120px;left:50%;transform:translateX(-50%);background:var(--gn);color:#fff;font-weight:700;font-size:12.5px;padding:5px 14px;border-radius:18px;z-index:35;display:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.vp{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;overflow:hidden;position:relative;touch-action:none}
+.cv{position:relative;display:inline-block;border:2px solid var(--ac);border-radius:12px;overflow:hidden;transform-origin:center center;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.cv canvas,.cv img#mi{display:block;width:336px;height:392px;max-width:92vw;max-height:60vh;pointer-events:none;image-rendering:pixelated}
+.zctl{position:fixed;bottom:14px;right:14px;display:flex;gap:4px;z-index:45}
+.zctl button{background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:12px;padding:5px 9px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.12);font-weight:700}
+.tip{margin-top:6px;font-size:11.5px;color:var(--sub);z-index:10}
+.pin{position:absolute;transform:translate(-50%,-50%);z-index:15;display:flex;flex-direction:column;align-items:center;padding:4px;touch-action:none;cursor:pointer}
+.pin.dg{z-index:40;transform:translate(-50%,-50%) scale(1.18)}
+.pin.hl .pflag,.pin.hl .dotp{box-shadow:0 0 14px 4px var(--gn);border-color:var(--gn);transform:scale(1.22)}
+.dotp{width:13px;height:13px;background:var(--gn);border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pflag{width:26px;height:18px;object-fit:cover;border:1.5px solid var(--ac);border-radius:4px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.lbl{margin-top:2px;background:var(--card);color:var(--txt);padding:1px 6px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;border:1px solid var(--ac)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-end}
+.sh{width:100%;max-width:520px;margin:0 auto;background:var(--card);color:var(--txt);border-top:2px solid var(--ac);border-radius:18px 18px 0 0;padding:14px 16px 22px;max-height:86dvh;overflow-y:auto}
+.sh h2{margin:2px 0 10px;font-size:16px;color:var(--ac)}
+.sh p{font-size:13px;line-height:1.5;color:var(--sub);margin-bottom:10px}
+.qt{background:rgba(128,128,128,.08);border-left:3px solid var(--ac);padding:8px 10px;font-size:12.5px;margin-bottom:10px;border-radius:0 8px 8px 0}
+.fg{margin-bottom:8px}
+.fg label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:3px;font-weight:700}
+.fg input,.fg textarea,.fg select,input,textarea{width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--inp);color:var(--txt);font-size:13px}
+.row{display:flex;gap:6px;margin-top:8px;align-items:center}
+.bf{flex:1;padding:8px 6px;border-radius:8px;border:1px solid var(--bd);font-weight:700;font-size:12.5px;cursor:pointer;background:var(--card);color:var(--txt)}
+.bg{background:var(--gn);color:#fff;border:none}.be{background:var(--ac);color:#fff;border:none}.bd{background:rgba(220,38,38,.15);color:var(--no);border-color:var(--no)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fcard{background:var(--inp);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center;position:relative}
+.fcard img{width:100%;height:50px;object-fit:contain;background:rgba(128,128,128,.06);border-radius:6px;margin-bottom:4px}
+.fdel{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.18);color:var(--no);border:none;border-radius:50%;width:20px;height:20px;font-size:11px}
+.slist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.sitem{background:var(--inp);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.cbox{background:var(--inp);border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center;font-size:11.5px}
+.cbox input[type=color]{width:100%;height:28px;border:none;background:none;padding:0;margin-top:4px}
+.pbar{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);background:var(--card);border:1.5px solid var(--ac);padding:6px 10px;border-radius:14px;display:none;gap:5px;align-items:center;z-index:35;flex-wrap:wrap;justify-content:center;width:92vw;max-width:460px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="title">🗺️ <span id="ht">地形圖</span> <span class="dot" id="dot" title="離線安全狀態燈"></span></div>
+  <div class="dk">
+    <button class="btn" onclick="opGen()">🌱 創世</button>
+    <button class="btn" onclick="opPal()">🎨 調色</button>
+    <button class="btn" id="bb" onclick="togB()">🪣 填色</button>
+    <button class="btn" id="ba" onclick="togA()">📍 插旗</button>
+    <button class="btn" id="bm" onclick="togM()">✥ 移動</button>
+    <button class="btn" onclick="opFlg()">🚩 勢力</button>
+    <button class="btn pri" onclick="opSav()">⇄ 存檔與轉接</button>
+    <button class="btn" onclick="opRst()">🧹 清空</button>
+  </div>
+</div>
+<div class="ly" id="lybar"></div>
+<div class="fl" id="flbar"></div>
+<input type="file" id="up" accept="image/*" style="display:none" onchange="ld(this)">
+<input type="file" id="fup" accept="image/*" style="display:none">
+<div class="ban" id="ban"></div>
+
+
+<div class="pbar" id="pbar">
+  <span style="font-size:12px;font-weight:700;color:var(--ac)" id="pblbl">模式：</span>
+  <div id="pbctl" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center"></div>
+  <button class="btn bd" onclick="offModes()">完成</button>
+</div>
+
+
+<div class="vp" id="vp">
+  <div class="cv" id="cv"><canvas id="mc" width="336" height="392"></canvas><img id="mi" style="display:none"></div>
+  <div class="zctl"><button onclick="zoomBy(-0.4)">➖</button><button id="zbtn" onclick="rstZ()">🔍100%</button><button onclick="zoomBy(0.4)">➕</button></div>
+  <div class="tip" id="tip">⚠️ 若看到這行字代表程式被截斷了</div>
+</div>
+
+
+<div class="ov" id="vs" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <small id="sr" style="color:var(--gn);font-weight:700"></small><h2 id="st"></h2><p id="sd"></p><div class="qt" id="sq"></div>
+  <div class="row"><button class="bf bd" id="sdel">🗑 刪除</button><button class="bf be" id="sed">✏️ 編輯</button><button class="bf bg" onclick="cls()">關閉</button></div>
+</div></div>
+
+
+<div class="ov" id="as" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2 id="ft">📍 新增地標</h2>
+  <div class="fg"><input id="i1" placeholder="地標名稱（必填）"></div>
+  <div class="fg"><input id="i6" list="cats" placeholder="分類標籤（如：王都、城鎮，可自訂）"><datalist id="cats"></datalist></div>
+  <div class="fg"><select id="i5"></select></div>
+  <div class="fg"><input id="i2" placeholder="所屬區域說明（選填）"></div>
+  <div class="fg"><textarea id="i3" rows="3" placeholder="地理背景與故事設定..."></textarea></div>
+  <div class="fg"><input id="i4" placeholder="代表描述或名言（選填）"></div>
+  <div class="row"><button class="bf" onclick="cls()">取消</button><button class="bf bg" onclick="svF()">✨ 儲存地標</button></div>
+</div></div>
+
+
+<div class="ov" id="gs" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2>🌱 世界地形創世引擎</h2>
+  <p>所有圖層共用同一份大陸地形，切換圖層時海岸線完美對齊！</p>
+  <div class="row" style="margin-bottom:10px">
+    <button class="bf bg" onclick="genWorld()">🎲 隨機生成大陸</button>
+    <button class="bf be" onclick="startStamp()">🧩 蓋印章拼大陸</button>
+  </div>
+  <div class="fg">
+    <label>🌊 海平面高度（往左變巨型大陸，往右變群島列國）：<b id="slv" style="color:var(--ac)">45</b></label>
+    <input type="range" id="slr" min="15" max="80" value="45" oninput="chgSea(this.value)">
+  </div>
+  <div class="row">
+    <button class="bf" onclick="document.getElementById('up').click();cls()">🖼 改用自訂底圖</button>
+    <button class="bf bg" onclick="cls()">完成</button>
+  </div>
+</div></div>
+<div class="ov" id="ps" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2 id="ptit">🎨 全站同步與地圖調色盤</h2>
+  <p style="margin-bottom:6px">1. 工作室介面主題（全站四支工具自動同步）：</p>
+  <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+    <button class="bf" onclick="apUiPreset('cream')">📜 經典米杏</button>
+    <button class="bf" onclick="apUiPreset('dark')">🌙 深夜護眼</button>
+    <button class="bf" onclick="apUiPreset('mint')">🌿 薄荷青瓷</button>
+    <button class="bf" onclick="apUiPreset('sakura')">🌸 櫻花絳紫</button>
+  </div>
+  <div class="cgrid" id="uigrid"></div>
+  <hr style="border:none;border-top:1px dashed var(--bd);margin:10px 0">
+  <p style="margin-bottom:6px">2. 目前圖層 6 階海拔設色：</p>
+  <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+    <button class="bf" onclick="apPreset(0)">🏔 自然地形</button>
+    <button class="bf" onclick="apPreset(1)">📜 羊皮古圖</button>
+    <button class="bf" onclick="apPreset(2)">🌦 氣候帶</button>
+    <button class="bf" onclick="apPreset(3)">🔮 暗黑奇幻</button>
+  </div>
+  <div class="cgrid" id="cgrid"></div>
+  <div class="row">
+    <button class="bf bd" onclick="clrPoly()">🧹 清除本圖層填色</button>
+    <button class="bf bg" onclick="cls()">完成調色</button>
+  </div>
+</div></div>
+
+
+<div class="ov" id="fs" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2>🚩 國家與勢力圖鑑</h2>
+  <div class="fgrid" id="fgd"></div>
+  <div id="fadd" style="display:none;border-top:1px dashed var(--bd);padding-top:10px">
+    <div class="fg"><input id="fn" placeholder="國家／勢力名稱"></div>
+    <div class="fg"><input id="fd" placeholder="旗幟象徵與簡介"></div>
+    <div class="row"><button class="bf" onclick="document.getElementById('fadd').style.display='none'">取消</button><button class="bf bg" onclick="addFlg()">✨ 確認新增</button></div>
+  </div>
+  <div class="row"><button class="bf be" onclick="document.getElementById('fadd').style.display='block'">➕ 新增勢力</button><button class="bf bg" onclick="cls()">關閉</button></div>
+</div></div>
+
+
+<div class="ov" id="lys" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2>📑 自訂圖層管理</h2>
+  <div class="row" style="margin-bottom:10px">
+    <input id="nlname" placeholder="輸入新圖層名稱（例：政區圖、氣候圖）" style="flex:1">
+    <button class="bf bg" style="flex:.4" onclick="addLy()">➕ 新增</button>
+  </div>
+  <div class="slist" id="lylist"></div>
+  <button class="bf bg" style="width:100%" onclick="cls()">完成</button>
+</div></div>
+
+
+<div class="ov" id="cts" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2>🏷 自訂地標分類</h2>
+  <div class="row" style="margin-bottom:10px">
+    <input id="ncname" placeholder="輸入新分類名稱（例：王都、遺跡）" style="flex:1">
+    <button class="bf bg" style="flex:.4" onclick="addCt()">➕ 新增</button>
+  </div>
+  <div class="slist" id="ctlist"></div>
+  <button class="bf bg" style="width:100%" onclick="cls()">完成</button>
+</div></div>
+
+
+<div class="ov" id="svs" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2>⇄ 多槽位存檔與萬能轉接中心</h2>
+  <div class="row" style="margin-bottom:8px">
+    <input id="sname" placeholder="輸入新本機存檔名稱" style="flex:1">
+    <button class="bf bg" style="flex:.45" onclick="addSave()">➕ 存入本機</button>
+  </div>
+  <div class="slist" id="slist"></div>
+  <hr style="border:none;border-top:1px dashed var(--bd);margin:8px 0">
+  <div style="display:flex;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap">
+    <label><input type="checkbox" id="exGeo" checked style="width:auto"> 大陸地形與圖層</label>
+    <label><input type="checkbox" id="exPin" checked style="width:auto"> 地標與勢力</label>
+    <label><input type="checkbox" id="exTh" checked style="width:auto"> 附帶全站配色</label>
+  </div>
+  <textarea id="tbox" rows="3" style="margin-bottom:6px" placeholder="點產生代碼可複製；或貼入中控台封包 / 百科 / 寫作 / MD / TXT..."></textarea>
+  <div class="row" style="margin-bottom:6px">
+    <button class="bf" onclick="cpCode()">📋 產生並複製代碼</button>
+    <button class="bf bg" onclick="imCode()">📥 智慧匯入代碼</button>
+  </div>
+  <div class="row" style="flex-wrap:wrap">
+    <button class="bf be" onclick="expW()">💾 .json</button>
+    <button class="bf" onclick="expMd()">📝 .md</button>
+    <button class="bf" onclick="expTxt()">📄 .txt</button>
+    <button class="bf bg" onclick="document.getElementById('impf').click()">📂 讀取任何檔</button>
+    <input type="file" id="impf" accept=".json,.txt,.md,.html,.htm" style="display:none" onchange="impW(this)">
+  </div>
+</div></div>
+
+
+<div class="ov" id="rs" onclick="cls()"><div class="sh" onclick="event.stopPropagation()">
+  <h2>🧹 清空與重置選單</h2>
+  <div class="row" style="flex-direction:column;gap:8px">
+    <button class="bf" style="width:100%" onclick="rstSea()">🌊 重置地形為全海洋（準備蓋印章拼大陸）</button>
+    <button class="bf" style="width:100%" onclick="rstImg()">🖼 只清空目前圖層的「自訂底圖」</button>
+    <button class="bf bd" style="width:100%" onclick="rstAll()">🗑 清空目前畫布（保留已建立存檔）</button>
+    <button class="bf bg" style="width:100%" onclick="cls()">取消</button>
+  </div>
+</div></div>
+<script>
+const W=336,H=392,SZ=W*H,TH_KEY="studio_theme_sync_v1";
+const UI_PRESETS={
+  cream:{bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},
+  dark:{bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},
+  mint:{bg:"#eef4f0",card:"#f8fbf9",bd:"#c7dfd1",txt:"#2c3e35",sub:"#5c7a6b",ac:"#5a8270",gn:"#3b7a57",inp:"rgba(255,255,255,.75)"},
+  sakura:{bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}
+};
+const PRESETS=[
+  ["#2b5876","#4e89ae","#8ab87c","#5e915c","#9c8265","#fbf8f3"],
+  ["#bfa67a","#d6c299","#ebe0c5","#dfd0ac","#c2a878","#8c6f47"],
+  ["#74b9ff","#a3d5ff","#7bed9f","#eccc68","#2ed573","#ffffff"],
+  ["#1e1b2e","#2d2844","#4a4063","#6d597a","#9e6b82","#f2d7ee"]
+];
+const CNAMES=["深海","淺海","草原","森林","山脈","雪峰"];
+const DLY=[{id:"l1",n:"地形圖"}];
+let lys=JSON.parse(JSON.stringify(DLY)),cur="l1",imgs={},pins=[],flgs=[],cats=[],hid={},saves=[],hlF="";
+let mode=0,ei=-1,nx=50,ny=50,di=-1,sea=48,stpT=0,bCol="#e05a47";
+let grid=new Uint8Array(SZ),pals={},polys={};
+let uiTh=JSON.parse(localStorage.getItem(TH_KEY)||"null")||{...UI_PRESETS.cream};
+
+
+function apUi(t){
+  uiTh=Object.assign({},UI_PRESETS.cream,t||{});
+  const r=document.documentElement.style;
+  ["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,uiTh[k]||(k==="bd"?"#dcd2be":k==="sub"?"#786c5e":"rgba(255,255,255,.72)")));
+  try{localStorage.setItem(TH_KEY,JSON.stringify(uiTh));}catch{}
+}
+apUi(uiTh);
+
+
+try{
+  lys=JSON.parse(localStorage.getItem("w2_l")||"null")||lys;
+  cur=localStorage.getItem("w2_c")||(lys[0]&&lys[0].id)||"l1";
+  imgs=JSON.parse(localStorage.getItem("w2_i")||"{}");
+  pins=JSON.parse(localStorage.getItem("w2_p")||"[]");
+  flgs=JSON.parse(localStorage.getItem("w2_f")||"[]");
+  cats=JSON.parse(localStorage.getItem("w2_ct")||"[]");
+  hid=JSON.parse(localStorage.getItem("w2_h")||"{}");
+  saves=JSON.parse(localStorage.getItem("w2_s")||"[]");
+  pals=JSON.parse(localStorage.getItem("w2_pal")||"{}");
+  polys=JSON.parse(localStorage.getItem("w2_poly")||"{}");
+  sea=+(localStorage.getItem("w2_sea")||48);
+  const gStr=localStorage.getItem("w2_g");
+  if(gStr&&gStr.length===SZ)for(let i=0;i<SZ;i++)grid[i]=gStr.charCodeAt(i)-35;
+  else genData();
+}catch(e){genData()}
+
+
+const cv=document.getElementById("cv"),mc=document.getElementById("mc"),ctx=mc.getContext("2d"),mi=document.getElementById("mi");
+function getPal(id){if(!pals[id])pals[id]=[...PRESETS[0]];return pals[id]}
+function sv(){
+  try{
+    localStorage.setItem("w2_l",JSON.stringify(lys));localStorage.setItem("w2_c",cur);
+    localStorage.setItem("w2_p",JSON.stringify(pins));localStorage.setItem("w2_f",JSON.stringify(flgs));
+    localStorage.setItem("w2_ct",JSON.stringify(cats));localStorage.setItem("w2_h",JSON.stringify(hid));
+    localStorage.setItem("w2_pal",JSON.stringify(pals));localStorage.setItem("w2_poly",JSON.stringify(polys));
+    localStorage.setItem("w2_sea",sea);
+    let s="";for(let i=0;i<SZ;i++)s+=String.fromCharCode(grid[i]+35);
+    localStorage.setItem("w2_g",s);
+  }catch(e){}
+}
+function h2r(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]}
+function genData(){
+  const seed=Math.random()*9999;
+  const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+seed)*43758.5453;return n-Math.floor(n)};
+  const noise=(x,y)=>{
+    const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+    const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+    return(hash(xi,yi)*(1-u)+hash(xi+1,yi)*u)*(1-v)+(hash(xi,yi+1)*(1-u)+hash(xi+1,yi+1)*u)*v;
+  };
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const nx=x/W-0.5,ny=y/H-0.5,d=Math.hypot(nx*1.35,ny*1.25);
+      let f=0,amp=0.5,freq=3.2;
+      for(let o=0;o<5;o++){f+=noise(x/W*freq,y/H*freq)*amp;freq*=2.1;amp*=0.5}
+      let v=f+0.34-d*1.15;
+      grid[y*W+x]=Math.max(0,Math.min(100,Math.round(v*100)));
+    }
+  }
+}
+function drawMap(){
+  const pal=getPal(cur).map(h2r),img=ctx.createImageData(W,H),d=img.data,ov=polys[cur]||{};
+  const span=Math.max(1,100-sea);
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const i=y*W+x,v=grid[i],isL=v>=sea;let c;
+      const coast=isL&&((x>0&&grid[i-1]<sea)||(x<W-1&&grid[i+1]<sea)||(y>0&&grid[i-W]<sea)||(y<H-1&&grid[i+W]<sea));
+      if(coast)c=[61,53,46];
+      else if(ov[i])c=h2r(ov[i]);
+      else if(v<sea-14)c=pal[0];
+      else if(!isL)c=pal[1];
+      else{const t=(v-sea)/span;c=t<0.38?pal[2]:t<0.68?pal[3]:t<0.90?pal[4]:pal[5]}
+      const sh=(isL&&x>0&&y>0)?Math.max(-20,Math.min(20,(v-grid[i-W-1])*2)):0;
+      const p=i*4;d[p]=Math.max(0,Math.min(255,c[0]+sh));d[p+1]=Math.max(0,Math.min(255,c[1]+sh));d[p+2]=Math.max(0,Math.min(255,c[2]+sh));d[p+3]=255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+function genWorld(){genData();polys={};sv();drawMap()}
+function chgSea(v){sea=+v;document.getElementById("slv").textContent=sea;sv();drawMap()}
+function opGen(){offModes();cls();document.getElementById("slr").value=sea;document.getElementById("slv").textContent=sea;document.getElementById("gs").style.display="flex"}
+function rstSea(){grid.fill(10);polys={};sv();drawMap();cls()}
+function opPal(){
+  offModes();cls();const p=getPal(cur),co=lys.find(x=>x.id===cur)||lys[0];
+  document.getElementById("ptit").textContent=`🎨 「${co.n}」與全站調色`;
+  const uNames=[["大背景","bg"],["卡片底","card"],["文字色","txt"],["強調色","ac"],["主綠點綴","gn"]];
+  document.getElementById("uigrid").innerHTML=uNames.map(([nm,k])=>`<div class="cbox"><b>${nm}</b><input type="color" value="${uiTh[k]}" onchange="setUiCol('${k}',this.value)"></div>`).join("");
+  document.getElementById("cgrid").innerHTML=CNAMES.map((nm,i)=>`<div class="cbox"><b>${nm}</b><input type="color" value="${p[i]}" onchange="setCol(${i},this.value)"></div>`).join("");
+  document.getElementById("ps").style.display="flex";
+}
+function setUiCol(k,v){uiTh[k]=v;if(k==="bg")uiTh.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";apUi(uiTh)}
+function apUiPreset(k){apUi(UI_PRESETS[k]);opPal()}
+function setCol(i,v){const p=getPal(cur);p[i]=v;sv();drawMap()}
+function apPreset(idx){pals[cur]=[...PRESETS[idx]];sv();drawMap();opPal()}
+function clrPoly(){delete polys[cur];sv();drawMap();cls()}
+function offModes(){mode=0;["ba","bm","bb"].forEach(id=>document.getElementById(id).classList.remove("act"));document.getElementById("ban").style.display="none";document.getElementById("pbar").style.display="none"}
+function togA(){const n=mode===1?0:1;offModes();if(n){mode=1;document.getElementById("ba").classList.add("act");showBan("📍 請點地圖要插旗的位置！")}}
+function togM(){const n=mode===2?0:2;offModes();if(n){mode=2;document.getElementById("bm").classList.add("act");showBan("✥ 拖曳地標移動（點「✥ 移動」完成）")}}
+function togB(){
+  const n=mode===3?0:3;offModes();
+  if(n){mode=3;document.getElementById("bb").classList.add("act");document.getElementById("pblbl").textContent="🪣 政區填色：";document.getElementById("pbctl").innerHTML=`<input type="color" value="${bCol}" onchange="bCol=this.value" style="width:30px;height:24px;border:none;background:none;padding:0">`+["#e05a47","#4a7c59","#8c7355","#3b82f6","#d97706","#9333ea"].map(c=>`<button class="btn" style="background:${c};width:22px;height:22px;padding:0" onclick="bCol='${c}';document.querySelector('#pbctl input').value='${c}'"></button>`).join("");document.getElementById("pbar").style.display="flex";showBan("🪣 點擊陸地填上政區顏色！")}
+}
+function startStamp(){cls();offModes();mode=4;document.getElementById("pblbl").textContent="🧩 印章：";const names=["大陸板塊","群島","隆起山脈","下沉海洋"];document.getElementById("pbctl").innerHTML=names.map((n,i)=>`<button class="btn ${stpT===i?'act':''}" onclick="stpT=${i};startStamp()">${n}</button>`).join("");document.getElementById("pbar").style.display="flex";showBan("🧩 點擊畫布蓋出地形板塊！")}
+function showBan(t){const b=document.getElementById("ban");b.textContent=t;b.style.display="block"}
+function applyStamp(gx,gy){
+  const rad=stpT===0?52:stpT===1?26:36,amp=stpT===3?-32:30,r1=Math.random()*9;
+  for(let y=Math.max(0,gy-rad);y<Math.min(H,gy+rad);y++){for(let x=Math.max(0,gx-rad);x<Math.min(W,gx+rad);x++){
+    const ang=Math.atan2(y-gy,x-gx),jit=1+0.28*Math.sin(ang*5+r1)+0.15*Math.cos(ang*9-r1),d=Math.hypot(x-gx,y-gy)/(rad*jit);
+    if(d<1){const i=y*W+x;grid[i]=Math.max(0,Math.min(100,Math.round(grid[i]+amp*(1-d*d))))}
+  }}sv();drawMap();
+}
+function floodFill(sx,sy){
+  const si=sy*W+sx,isLand=grid[si]>=sea;if(!polys[cur])polys[cur]={};const ov=polys[cur],vis=new Uint8Array(SZ),st=[si];vis[si]=1;
+  while(st.length){
+    const idx=st.pop();ov[idx]=bCol;const x=idx%W,y=(idx/W)|0,nb=[x>0?idx-1:-1,x<W-1?idx+1:-1,y>0?idx-W:-1,y<H-1?idx+W:-1];
+    for(let k=0;k<4;k++){const ni=nb[k];if(ni>=0&&!vis[ni]&&((grid[ni]>=sea)===isLand)){vis[ni]=1;st.push(ni)}}
+  }sv();drawMap();
+}
+function rndLy(){
+  if(!lys.length)lys=[{id:"l"+Date.now(),n:"地形圖"}];if(!lys.some(x=>x.id===cur))cur=lys[0].id;
+  document.getElementById("lybar").innerHTML=lys.map(l=>`<button class="lt ${l.id===cur?'act':''}" onclick="setL('${l.id}')">🗺 ${l.n}</button>`).join("")+`<button class="btn" onclick="opLy()">⚙️ 圖層</button>`;
+  const co=lys.find(x=>x.id===cur)||lys[0];document.getElementById("ht").textContent=co.n;
+  if(imgs[cur]){mi.src=imgs[cur];mi.style.display="block";mc.style.display="none"}else{mi.style.display="none";mc.style.display="block";drawMap()}
+}
+function setL(id){cur=id;sv();rndLy()}
+function opLy(){cls();rndLyMgr();document.getElementById("lys").style.display="flex"}
+function rndLyMgr(){document.getElementById("lylist").innerHTML=lys.map((l,i)=>`<div class="sitem"><b>${i+1}. ${l.n}</b><div style="display:flex;gap:3px"><button class="btn" onclick="mvLy(${i},-1)">⬆️</button><button class="btn" onclick="mvLy(${i},1)">⬇️</button><button class="btn" onclick="renLy(${i})">✏️</button><button class="btn bd" onclick="delLy(${i})">🗑</button></div></div>`).join("")}
+function addLy(){const n=document.getElementById("nlname").value.trim();if(!n)return alert("請輸入圖層名稱");const id="l"+Date.now();lys.push({id,n});cur=id;document.getElementById("nlname").value="";sv();rndLy();rndLyMgr()}
+function mvLy(i,d){const ni=i+d;if(ni<0||ni>=lys.length)return;[lys[i],lys[ni]]=[lys[ni],lys[i]];sv();rndLy();rndLyMgr()}
+function renLy(i){const nn=prompt("輸入新圖層名稱：",lys[i].n);if(nn&&nn.trim()){lys[i].n=nn.trim();sv();rndLy();rndLyMgr()}}
+function delLy(i){if(lys.length<=1)return alert("至少需保留一個圖層！");if(!confirm(`刪除圖層「${lys[i].n}」？`))return;delete imgs[lys[i].id];delete pals[lys[i].id];delete polys[lys[i].id];lys.splice(i,1);sv();try{localStorage.setItem("w2_i",JSON.stringify(imgs))}catch{}rndLy();rndLyMgr()}
+function ld(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{imgs[cur]=ev.target.result;rndLy();try{localStorage.setItem("w2_i",JSON.stringify(imgs))}catch{}};r.readAsDataURL(f)}
+function svSlots(){try{localStorage.setItem("w2_s",JSON.stringify(saves))}catch{alert("⚠️ 存檔空間已滿！請先刪除舊存檔")}}
+function getPack(full=true){
+  const out={};
+  if(full||document.getElementById("exGeo").checked){let gStr="";for(let i=0;i<SZ;i++)gStr+=String.fromCharCode(grid[i]+35);Object.assign(out,{lys,cur,imgs,pals,polys,sea,g:gStr});}
+  if(full||document.getElementById("exPin").checked)Object.assign(out,{pins,flgs,cats,hid});
+  if(!full&&document.getElementById("exTh").checked)out.theme=uiTh;
+  return out;
+}
+function opSav(){cls();rndSav();document.getElementById("tbox").value=JSON.stringify(getPack(false));document.getElementById("svs").style.display="flex"}
+function rndSav(){const sl=document.getElementById("slist");if(!saves.length){sl.innerHTML=`<p style="text-align:center;font-size:12px">目前尚無本機存檔槽</p>`;return}sl.innerHTML=saves.map((s,i)=>`<div class="sitem"><div><b>${s.name}</b><br><small style="color:var(--sub)">${s.t}｜${s.pins.length}地標</small></div><div style="display:flex;gap:4px"><button class="btn pri" onclick="ldSlot(${i})">⏪ 讀取</button><button class="btn bd" onclick="delSlot(${i})">🗑</button></div></div>`).join("");}
+function addSave(){const nm=document.getElementById("sname").value.trim()||("存檔 #"+(saves.length+1)),t=new Date().toLocaleString("zh-TW",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}),pk=getPack(true);saves.unshift({name:nm,t,...JSON.parse(JSON.stringify(pk))});svSlots();document.getElementById("sname").value="";rndSav();}
+function ldSlot(i){const s=saves[i];if(!confirm(`確定讀取「${s.name}」？`))return;applyWorldObj(s,false);cls();}
+function delSlot(i){if(confirm(`刪除存檔「${saves[i].name}」？`)){saves.splice(i,1);svSlots();rndSav()}}
+function cpCode(){const str=JSON.stringify(getPack(false)),b=document.getElementById("tbox");b.value=str;b.select();document.execCommand("copy");try{navigator.clipboard.writeText(str)}catch{}alert("📋 世界地圖代碼已複製！")}
+function dlBlob(txt,mime,fn){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=fn;a.click();}
+function expW(){dlBlob(JSON.stringify(getPack(false)),"application/json","世界觀地圖_"+new Date().toISOString().slice(0,10)+".json");}
+function expMd(){let md=`# 🗺️ 世界地理與城邦設定\n\n`+pins.map(p=>`### [${p.c||'地標'}] ${p.n}\n${p.f?`- 所屬勢力：${p.f}\n`:''}${p.r?`- 區域：${p.r}\n`:''}${p.d||''}\n`).join('\n');dlBlob(md,"text/markdown;charset=utf-8","世界地標設定集.md");}
+function expTxt(){let tx=`【世界地理與城邦設定】\n====================\n`+pins.map(p=>`\n[${p.c||'地標'}] ${p.n}\n${p.d||''}`).join('\n');dlBlob(tx,"text/plain;charset=utf-8","世界地標純文字.txt");}
+function applyWorldObj(s,mg=false){
+  if(s.lys&&!mg){lys=JSON.parse(JSON.stringify(s.lys));cur=s.cur||lys[0].id;}
+  if(Array.isArray(s.pins)){const np=JSON.parse(JSON.stringify(s.pins));pins=mg?[...pins,...np]:np;}
+  if(Array.isArray(s.flgs)){const nf=JSON.parse(JSON.stringify(s.flgs));flgs=mg?[...flgs,...nf]:nf;}
+  if(Array.isArray(s.cats))cats=[...new Set([...cats,...s.cats])];
+  if(!mg){
+    imgs=JSON.parse(JSON.stringify(s.imgs||{}));hid=JSON.parse(JSON.stringify(s.hid||{}));
+    pals=JSON.parse(JSON.stringify(s.pals||{}));polys=JSON.parse(JSON.stringify(s.polys||{}));
+    sea=s.sea||48;if(s.g&&s.g.length===SZ)for(let j=0;j<SZ;j++)grid[j]=s.g.charCodeAt(j)-35;
+  }
+  sv();try{localStorage.setItem("w2_i",JSON.stringify(imgs))}catch{}rndLy();rnd();
+}
+function parseAnyMap(raw){
+  raw=raw.trim();if(!raw)return;
+  try{
+    let s=JSON.parse(raw);if(s.theme||s.colors)apUi(s.theme||s.colors);
+    if(s._ws_pack&&s.codes){
+      for(const k in s.codes){try{const sub=JSON.parse(s.codes[k]);if(sub.g||sub.lys||sub.pins||sub.groups||sub.bs)s=sub;}catch{}}
+    }
+    if(s.g||s.lys||Array.isArray(s.pins)){
+      const mg=pins.length?confirm("偵測到地圖資料！\n按「確定」合併新增地標，按「取消」覆蓋還原："):false;
+      applyWorldObj(s,mg);cls();return alert("✅ 地圖資料匯入成功！");
+    }
+    if(s.groups&&s.wikis){
+      const g=s.curGroup||s.groups[0],list=s.wikis[g]||[];
+      list.forEach((w,i)=>pins.push({n:w.name||'未命名',c:(w.tags&&w.tags[0])||'詞條地標',f:'',r:'',d:(w.blocks&&w.blocks[0]?.b)||'',q:'',x:+(20+(i*13)%60).toFixed(1),y:+(25+(i*17)%50).toFixed(1)}));
+      sv();rnd();cls();return alert(`📖 已從萬物百科匯入 ${list.length} 個地標！`);
+    }
+    if(s.book||s.bs){
+      const b=s.book||s.bs[0],list=b.l||[];
+      list.forEach((x,i)=>pins.push({n:x.t||'設定地點',c:(x.ls&&x.ls[0])||'設定',f:'',r:'',d:x.c||'',q:'',x:+(22+(i*15)%56).toFixed(1),y:+(28+(i*19)%45).toFixed(1)}));
+      sv();rnd();cls();return alert(`📚 已從寫作空間匯入 ${list.length} 個地點座標！`);
+    }
+  }catch{}
+  const lines=raw.split(/\r?\n/).map(x=>x.replace(/^#+\s*/,'').trim()).filter(Boolean);
+  lines.forEach((ln,i)=>pins.push({n:ln.slice(0,18),c:'筆記匯入',f:'',r:'',d:ln,q:'',x:+(25+(i*14)%50).toFixed(1),y:+(30+(i*16)%40).toFixed(1)}));
+  sv();rnd();cls();alert(`📝 已將 ${lines.length} 筆文字自動插旗至地圖！`);
+}
+function imCode(){parseAnyMap(document.getElementById("tbox").value);}
+function impW(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=e=>parseAnyMap(e.target.result);r.readAsText(f);inp.value="";}
+function movePin(x,y){
+  if(mode!==2||di<0)return;const r=cv.getBoundingClientRect();
+  pins[di].x=Math.max(2,Math.min(98,+(((x-r.left)/r.width)*100).toFixed(1)));
+  pins[di].y=Math.max(2,Math.min(98,+(((y-r.top)/r.height)*100).toFixed(1)));
+  const el=document.querySelector(`.pin[data-i="${di}"]`);
+  if(el){el.style.left=pins[di].x+"%";el.style.top=pins[di].y+"%"}
+}
+function endPin(){if(di<0)return;di=-1;document.querySelectorAll(".pin").forEach(e=>e.classList.remove("dg"));sv()}
+window.onmousemove=e=>movePin(e.clientX,e.clientY);window.onmouseup=endPin;
+function getCats(){const s=new Set(cats);pins.forEach(p=>{if(p.c)s.add(p.c)});return[...s]}
+function rndFl(){
+  const fb=document.getElementById("flbar"),cs=getCats();
+  fb.innerHTML=cs.map(c=>`<button class="ftab ${hid[c]?'':'on'}" onclick="togCat('${c}')">${hid[c]?'🙈':'👁'}${c}</button>`).join("")+(cs.length?`<button class="ftab on" onclick="allCat(0)">全顯</button><button class="ftab on" style="color:var(--sub)" onclick="allCat(1)">全隱</button>`:"")+`<button class="btn" style="font-size:11px;padding:3px 7px" onclick="opCt()">🏷 分類</button>`;
+}
+function opCt(){cls();rndCtMgr();document.getElementById("cts").style.display="flex"}
+function rndCtMgr(){
+  const cs=getCats();
+  document.getElementById("ctlist").innerHTML=cs.length?cs.map(c=>`<div class="sitem"><b>${c}</b><div style="display:flex;gap:4px"><button class="btn" onclick="renCt('${c}')">✏️ 改名</button><button class="btn bd" onclick="delCt('${c}')">🗑</button></div></div>`).join(""):`<p style="text-align:center;font-size:12px">尚無自訂分類</p>`;
+}
+function addCt(){const n=document.getElementById("ncname").value.trim();if(!n)return alert("請輸入分類名稱");if(!cats.includes(n))cats.push(n);document.getElementById("ncname").value="";sv();rnd();rndCtMgr()}
+function renCt(o){const nn=prompt("輸入新分類名稱：",o);if(!nn||!nn.trim()||nn.trim()===o)return;const n=nn.trim();cats=cats.map(x=>x===o?n:x);if(!cats.includes(n))cats.push(n);pins.forEach(p=>{if(p.c===o)p.c=n});if(hid[o]){hid[n]=1;delete hid[o]}sv();rnd();rndCtMgr()}
+function delCt(c){if(!confirm(`刪除分類「${c}」？`))return;cats=cats.filter(x=>x!==c);pins.forEach(p=>{if(p.c===c)p.c=""});delete hid[c];sv();rnd();rndCtMgr()}
+function togCat(c){hid[c]=!hid[c];sv();rnd()}
+function allCat(v){getCats().forEach(c=>hid[c]=!!v);sv();rnd()}
+function rnd(){
+  rndFl();document.querySelectorAll(".pin").forEach(e=>e.remove());
+  pins.forEach((p,i)=>{
+    if(p.c&&hid[p.c])return;
+    const d=document.createElement("div");d.className="pin"+(hlF&&p.f===hlF?" hl":"");d.dataset.i=i;d.style.left=p.x+"%";d.style.top=p.y+"%";
+    const fo=flgs.find(x=>x.n===p.f),ic=fo?(fo.img?`<img class="pflag" src="${fo.img}">`:`<span style="font-size:1.1rem">🚩</span>`):`<div class="dotp"></div>`;
+    d.innerHTML=`${ic}<div class="lbl">${p.n}</div>`;
+    d.onclick=e=>{if(!mode){e.stopPropagation();opV(i)}};d.ontouchstart=e=>{if(mode!==2)return;e.stopPropagation();di=i;d.classList.add("dg")};
+    d.ontouchmove=e=>{if(mode===2&&di===i){e.preventDefault();movePin(e.touches[0].clientX,e.touches[0].clientY)}};d.ontouchend=e=>{if(mode===2){e.stopPropagation();endPin()}};d.onmousedown=e=>{if(mode!==2)return;e.stopPropagation();di=i;d.classList.add("dg")};
+    cv.appendChild(d);
+  });
+}
+function opV(i){const p=pins[i];document.getElementById("sr").textContent=(p.c?`[${p.c}] `:"")+(p.f?`🚩${p.f} ｜ `:"")+(p.r||"");document.getElementById("st").textContent=p.n;document.getElementById("sd").textContent=p.d||"";document.getElementById("sq").textContent=p.q||"（無補充描述）";document.getElementById("sdel").onclick=()=>{if(confirm("刪除此地標？")){pins.splice(i,1);sv();rnd();cls()}};document.getElementById("sed").onclick=()=>opF(i);document.getElementById("vs").style.display="flex"}
+function opF(i){cls();ei=i;document.getElementById("ft").textContent=i>=0?"✏️ 編輯地標":"📍 新增地標";const p=i>=0?pins[i]:{n:"",c:"",r:"",f:"",d:"",q:""};document.getElementById("cats").innerHTML=getCats().map(c=>`<option value="${c}">`).join("");document.getElementById("i5").innerHTML=`<option value="">（無所屬勢力・顯示圓點）</option>`+flgs.map(f=>`<option value="${f.n}" ${p.f===f.n?"selected":""}>🚩 ${f.n}</option>`).join("");document.getElementById("i1").value=p.n;document.getElementById("i6").value=p.c||"";document.getElementById("i2").value=p.r||"";document.getElementById("i3").value=p.d||"";document.getElementById("i4").value=p.q||"";document.getElementById("as").style.display="flex"}
+function cls(){document.querySelectorAll(".ov").forEach(e=>e.style.display="none")}
+function svF(){const n=document.getElementById("i1").value.trim();if(!n)return alert("請輸入名稱");const ct=document.getElementById("i6").value.trim();if(ct&&!cats.includes(ct))cats.push(ct);const o={n,c:ct,f:document.getElementById("i5").value,r:document.getElementById("i2").value,d:document.getElementById("i3").value,q:document.getElementById("i4").value,x:ei>=0?pins[ei].x:nx,y:ei>=0?pins[ei].y:ny};if(ei>=0)pins[ei]=o;else{pins.push(o);offModes()}sv();rnd();cls()}
+function opFlg(){cls();rndFlg();document.getElementById("fs").style.display="flex"}
+function rndFlg(){const g=document.getElementById("fgd");g.innerHTML="";if(!flgs.length){g.innerHTML=`<p style="grid-column:1/-1;text-align:center;font-size:12px">目前尚無勢力，點下方「➕ 新增勢力」建立！</p>`;return}flgs.forEach((f,i)=>{const c=document.createElement("div");c.className="fcard";c.innerHTML=`<button class="fdel" onclick="delFlg(${i})">✕</button>${f.img?`<img src="${f.img}">`:`<div style="height:50px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.06);border-radius:6px;margin-bottom:4px;font-size:1.3rem">🚩</div>`}<b>${f.n}</b><small style="color:var(--sub)">${f.d}</small><div class="row" style="gap:4px;margin-top:5px"><button class="btn" style="flex:1" onclick="chgF(${i})">🖼 換圖</button><button class="btn ${hlF===f.n?'act':''}" style="flex:1" onclick="pinF('${f.n}')">📍 標示</button></div>`;g.appendChild(c)})}
+function pinF(fn){hlF=(hlF===fn?"":fn);rnd();cls()}
+function chgF(i){const inp=document.getElementById("fup");inp.onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{flgs[i].img=ev.target.result;sv();rnd();rndFlg()};r.readAsDataURL(f)};inp.click()}
+function addFlg(){const n=document.getElementById("fn").value.trim();if(!n)return alert("請輸入勢力名稱");flgs.push({n,d:document.getElementById("fd").value,img:""});sv();rndFlg();document.getElementById("fn").value="";document.getElementById("fd").value="";document.getElementById("fadd").style.display="none"}
+function delFlg(i){if(confirm("刪除此勢力？")){flgs.splice(i,1);sv();rnd();rndFlg()}}
+function opRst(){cls();document.getElementById("rs").style.display="flex"}
+function rstImg(){delete imgs[cur];rndLy();try{localStorage.setItem("w2_i",JSON.stringify(imgs))}catch{}cls()}
+function rstAll(){if(!confirm("確定清空目前畫布回到全空白嗎？（已建立的存檔槽會保留）"))return;lys=JSON.parse(JSON.stringify(DLY));cur=lys[0].id;pins=[];flgs=[];cats=[];imgs={};hid={};pals={};polys={};hlF="";genData();try{localStorage.removeItem("w2_i")}catch{}sv();rndLy();rnd();cls()}
+cv.onclick=e=>{if(!mode||mode===2)return;const r=cv.getBoundingClientRect(),rx=(e.clientX-r.left)/r.width,ry=(e.clientY-r.top)/r.height;if(mode===1){nx=+(rx*100).toFixed(1);ny=+(ry*100).toFixed(1);opF(-1)}else if(mode===3)floodFill(Math.floor(rx*W),Math.floor(ry*H));else if(mode===4)applyStamp(Math.floor(rx*W),Math.floor(ry*H))}
+let sc=1,tx=0,ty=0,pDist=0,pSc=1,sx=0,sy=0,stx=0,sty=0,pan=0;
+const vp=document.getElementById("vp");
+function updT(){cv.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;document.getElementById("zbtn").textContent=`🔍${Math.round(sc*100)}%`}
+function zoomBy(d){sc=Math.max(1,Math.min(4,+(sc+d).toFixed(2)));if(sc===1){tx=0;ty=0}updT()}
+function rstZ(){sc=1;tx=0;ty=0;updT()}
+vp.addEventListener("touchstart",e=>{if(e.touches.length===2){e.preventDefault();pan=0;pDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pSc=sc}else if(e.touches.length===1&&sc>1&&mode!==2){pan=1;sx=e.touches[0].clientX;sy=e.touches[0].clientY;stx=tx;sty=ty}},{passive:false});
+vp.addEventListener("touchmove",e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);sc=Math.max(1,Math.min(4,pSc*(d/pDist)));updT()}else if(pan&&e.touches.length===1){e.preventDefault();tx=stx+(e.touches[0].clientX-sx);ty=sty+(e.touches[0].clientY-sy);updT()}},{passive:false});
+vp.addEventListener("touchend",e=>{if(e.touches.length<2)pan=0});
+rndLy();rnd();document.getElementById("dot").classList.add("ok");document.getElementById("tip").textContent="✅ 100% 離線安全載入成功！";
+</script>
+</body>
+</html>
