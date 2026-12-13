@@ -1,355 +1,131 @@
-﻿<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Write</title>
-<style>
+﻿<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Write</title><style>
 :root{--bg:#f5f0e6;--sd:#efe9dc;--cd:#fbf8f3;--tx:#3d352e;--mt:#786c5e;--ac:#8c7355;--gn:#4a7c59;--bd:#dcd2be;--no:#dc2626;--inp:rgba(255,255,255,.72)}
 *{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;display:flex;height:100dvh;background:var(--bg);color:var(--tx);overflow:hidden}
 #sd{width:295px;max-width:88vw;background:var(--sd);border-right:1px solid var(--bd);display:flex;flex-direction:column;transition:.2s;z-index:30}
-.brand-hd{padding:10px 12px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--cd)}
-.title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px}
-.brand{font-size:11.5px;color:var(--mt);margin-top:2px}
-.hd{padding:8px 10px;font-weight:700;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px}
-select,input,button,textarea{font-size:14px;border-radius:10px;border:1px solid var(--bd);padding:7px 11px;background:var(--inp);color:var(--tx)}
-button{background:var(--cd);color:var(--tx);cursor:pointer;font-size:13px;min-height:36px}
-button.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
+.brand-hd,.hd,#br{padding:9px 12px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.brand-hd,#mn{background:var(--cd)}.title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px}.brand{font-size:11.5px;color:var(--mt)}
+select,input,button,textarea{font-size:14px;border-radius:10px;border:1px solid var(--bd);padding:7px 10px;background:var(--inp);color:var(--tx)}
+button{background:var(--cd);cursor:pointer;font-size:13px;min-height:36px}button.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
 button.sub{background:rgba(140,115,85,.15);color:var(--ac);border-color:var(--ac);font-weight:700}
-.tabs{display:flex;border-bottom:1px solid var(--bd);background:rgba(128,128,128,.05)}
-.tab{flex:1;text-align:center;padding:10px;font-size:13.5px;font-weight:700;color:var(--mt);border-bottom:3px solid transparent;cursor:pointer}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}.tab{flex:1;text-align:center;padding:9px;font-size:13.5px;font-weight:700;color:var(--mt);border-bottom:3px solid transparent;cursor:pointer}
 .tab.act{color:var(--ac);background:var(--cd);border-bottom-color:var(--ac)}
-#tr{flex:1;overflow-y:auto;padding:8px}
-.it{padding:8px 10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;background:var(--inp);border:1px solid var(--bd);gap:6px;cursor:pointer;min-height:44px}
-.it.act{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
-.tg2{font-size:10.5px;padding:1px 6px;border-radius:6px;background:rgba(74,124,89,.18);color:var(--gn);margin-right:4px}
-.big-act{display:flex;gap:6px;flex-shrink:0}
-.big-act button{min-width:36px;min-height:36px;padding:0 9px;font-size:15px;font-weight:700;border-radius:8px;background:rgba(128,128,128,.14);border:none;color:inherit}
-#mn{flex:1;display:flex;flex-direction:column;padding:12px;overflow-y:auto;width:100%;background:var(--cd)}
-#br{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--bd);margin-bottom:8px;gap:6px;flex-wrap:wrap}
-#tg{display:none;font-weight:700}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--no);display:inline-block;flex-shrink:0}
-.dot.ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
-#ti{font-size:19px;font-weight:700;border:none;background:transparent;border-bottom:1px solid var(--bd);border-radius:0;padding:6px 0;margin-bottom:10px;width:100%;outline:none;color:var(--tx)}
+#tr{flex:1;overflow-y:auto;padding:8px}.it{padding:8px 10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;background:var(--inp);border:1px solid var(--bd);gap:6px;cursor:pointer;min-height:42px}
+.it.act{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}.tg2{font-size:10.5px;padding:1px 6px;border-radius:6px;background:rgba(74,124,89,.18);color:var(--gn);margin-right:4px}
+.big-act{display:flex;gap:5px;flex-shrink:0}.big-act button{min-width:34px;min-height:34px;padding:0 8px;font-size:14px;font-weight:700;border-radius:8px;background:rgba(128,128,128,.14);border:none;color:inherit}
+#mn{flex:1;display:flex;flex-direction:column;padding:12px;overflow-y:auto;width:100%}#br{padding:0 0 8px;margin-bottom:8px;flex-wrap:wrap}#tg{display:none;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--no)}.dot.ok{background:#22c55e}
+#ti{font-size:19px;font-weight:700;border:none;background:transparent;border-bottom:1px solid var(--bd);border-radius:0;padding:6px 0;margin-bottom:10px;width:100%;outline:none}
 #ew{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding-bottom:60px}
-.blk{border:1px solid var(--bd);border-radius:10px;background:rgba(128,128,128,.04);padding:8px;position:relative}
-.blk textarea,.mtx{width:100%;border:none;background:transparent;resize:none;font-size:16px;line-height:1.9;outline:none;min-height:140px;color:var(--tx)}
-.mtx{flex:1;min-height:220px}
-.illu-card{border:1px dashed var(--ac);border-radius:10px;padding:8px;text-align:center;background:var(--bg)}
-.illu-card img{max-width:100%;max-height:280px;border-radius:8px;display:block;margin:0 auto 6px}
+.blk{border:1px solid var(--bd);border-radius:10px;background:rgba(128,128,128,.04);padding:8px}.blk textarea,.mtx{width:100%;border:none;background:transparent;resize:none;font-size:16px;line-height:1.9;outline:none;min-height:140px}.mtx{flex:1;min-height:220px}
+.illu-card{border:1px dashed var(--ac);border-radius:10px;padding:8px;text-align:center;background:var(--bg)}.illu-card img{max-width:100%;max-height:280px;border-radius:8px;display:block;margin:0 auto 6px}
 .illu-cap{width:100%;text-align:center;font-size:12.5px;color:var(--mt);border:none;border-bottom:1px dashed var(--bd);background:transparent;border-radius:0;padding:4px}
-.foot-box{margin-top:12px;border-top:2px dashed var(--bd);padding-top:12px;text-align:center}
-.acc{border:1px solid var(--bd);border-radius:10px;overflow:hidden}
-.acc-h{background:rgba(74,124,89,.15);padding:8px 10px;font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.acc-b{padding:8px 10px;background:rgba(128,128,128,.04)}
+.foot-box{margin-top:12px;border-top:2px dashed var(--bd);padding-top:12px;text-align:center}.acc{border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.acc-h{background:rgba(74,124,89,.15);padding:8px 10px;font-size:13.5px;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer}.acc-b{padding:8px 10px}
 .mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;justify-content:center;align-items:center;padding:14px}
-.bx{background:var(--cd);color:var(--tx);padding:14px;border-radius:14px;width:100%;max-width:410px;max-height:86dvh;overflow-y:auto;border:1px solid var(--bd);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.bx{background:var(--cd);padding:14px;border-radius:14px;width:100%;max-width:410px;max-height:86dvh;overflow-y:auto;border:1px solid var(--bd)}
 .cr,.nc{padding:8px 10px;background:var(--bg);border-radius:10px;margin-bottom:6px;border:1px solid var(--bd);cursor:pointer}.cr{display:flex;justify-content:space-between;align-items:center;cursor:default}
-.exb{width:100%;text-align:left;padding:9px 11px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
-.fnav{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:40}
-.fbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--cd);color:var(--tx);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:0}
-#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}
-#zb{display:none;position:fixed;bottom:14px;left:14px;z-index:40;opacity:.9;border-radius:20px;padding:7px 14px}
-body.zen #br,body.zen .acc,body.zen .foot-box,body.zen .blk-bar{display:none!important}
-body.zen #ti{border-bottom:none;margin-bottom:2px}body.zen #zb{display:block}
+.exb{width:100%;text-align:left;padding:9px 11px;margin-bottom:6px;display:flex;justify-content:space-between;font-weight:700}
+.fnav{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:40}.fbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--cd);font-weight:700;padding:0}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20}#zb{display:none;position:fixed;bottom:14px;left:14px;z-index:40;border-radius:20px;padding:7px 14px}
+body.zen #br,body.zen .acc,body.zen .foot-box,body.zen .blk-bar{display:none!important}body.zen #ti{border:none}body.zen #zb{display:block}
 @media(max-width:768px){#sd{position:fixed;inset:0 auto 0 0;transform:translateX(-100%)}#sd.open{transform:translateX(0)}#ov.show{display:block}#tg{display:inline-block}}
-</style>
-</head>
-<body>
-<div id="ov"></div><button id="zb">👁️ 顯示工具列</button>
+</style></head><body>
+<div id="ov"></div><button id="zb">👁 顯示工具列</button>
 <div class="fnav"><button class="fbtn" id="upB">↑</button><button class="fbtn" id="dnB">↓</button></div>
-<div id="md" class="mdl"><div class="bx">
-  <b id="mt"></b>
-  <div id="mTagBox"><div style="font-size:12px;color:var(--mt);margin-top:8px">🏷️ 複選標籤（設定集用，可多選）</div><div id="mg2" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div></div>
-  <input id="mi" placeholder="輸入資料夾或篇章標題..." style="width:100%;margin:8px 0 12px">
-  <div style="display:flex;gap:8px;justify-content:flex-end"><button id="m0">取消</button><button class="pri" id="m1">確定</button></div>
-</div></div>
-<div id="actm" class="mdl"><div class="bx">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b id="act-t">資料夾操作</b><button id="actx">✕</button></div>
-  <div style="display:flex;flex-direction:column;gap:8px" id="act-btns"></div>
-</div></div>
-<div id="mvm" class="mdl"><div class="bx">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>📦 整包資料夾搬移至...</b><button id="mvx">✕</button></div>
-  <div id="mvl"></div>
-</div></div>
-<div id="nm" class="mdl"><div class="bx">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🧭 智慧跳轉中心</b><button id="nx">✕</button></div>
-  <div style="display:flex;gap:6px;margin-bottom:8px">
-    <button class="nf pri" data-f="all" style="flex:1">全部</button>
-    <button class="nf" data-f="s" style="flex:1">✍️ 正文</button>
-    <button class="nf" data-f="l" style="flex:1">🗂️ 設定</button>
-  </div>
-  <input id="nq" placeholder="🔍 搜尋資料夾路徑、標籤或關鍵字..." style="width:100%;margin-bottom:8px">
-  <div id="nl"></div>
-</div></div>
-<div id="ptm" class="mdl"><div class="bx">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🚪 全站任意門（即時同步＋造訪）</b><button id="ptx">✕</button></div>
-  <p style="font-size:12px;color:var(--mt);margin:0 0 10px">免複製貼上！直接把目前作品同步並瞬移開啟目標工具預覽：</p>
-  <div style="display:flex;flex-direction:column;gap:8px">
-    <button class="pri" id="goReader" style="text-align:left">📕 立即用 Reader 試閱電子書（同步全書與插畫）</button>
-    <button class="sub" id="goWiki" style="text-align:left">📖 同步「設定集」至 Wiki 萬物百科並造訪</button>
-    <button class="sub" id="goMap" style="text-align:left">🗺️ 推送「地點設定」至 Map 地圖引擎並造訪</button>
-    <button id="goStudio" style="text-align:left">🧰 返回 Studio 中控台</button>
-  </div>
-</div></div>
-<div id="thm" class="mdl"><div class="bx">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🎨 全站同步調色盤</b><button id="tx0">✕</button></div>
-  <p style="font-size:11.5px;color:var(--mt);margin:0 0 8px">調整後全工作室（Studio、Map、Write、Reader、Wiki）自動同步統一色系！</p>
-  <div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap">
-    <button class="tp" data-k="cream">📜 經典米杏</button><button class="tp" data-k="dark">🌙 深夜護眼</button>
-    <button class="tp" data-k="mint">🌿 薄荷青瓷</button><button class="tp" data-k="sakura">🌸 櫻花絳紫</button>
-  </div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px">
-    <label class="cr">網頁大背景<input type="color" id="cbg" style="width:40px;height:26px;border:none;padding:0"></label>
-    <label class="cr">卡片主底色<input type="color" id="ccd" style="width:40px;height:26px;border:none;padding:0"></label>
-    <label class="cr">主要文字色<input type="color" id="ctx" style="width:40px;height:26px;border:none;padding:0"></label>
-    <label class="cr">標籤強調色<input type="color" id="cac" style="width:40px;height:26px;border:none;padding:0"></label>
-    <label class="cr">主綠點綴色<input type="color" id="cgn" style="width:40px;height:26px;border:none;padding:0"></label>
-  </div>
-  <button class="pri" id="tx1" style="width:100%">完成調色</button>
-</div></div>
-<div id="exm" class="mdl"><div class="bx">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⇄ 萬能資料轉接中心</b><button id="exx">✕</button></div>
-  <div style="display:flex;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap">
-    <label><input type="checkbox" id="exAll" checked> 匯出整櫃全部書庫（取消則僅匯出《<b id="exbn"></b>》）</label>
-    <label><input type="checkbox" id="exTh" checked> 附帶全站配色</label>
-  </div>
-  <textarea id="tbox" rows="3" style="width:100%;margin-bottom:6px" placeholder="點產生代碼可複製；或貼入 Studio 封包 / Wiki / Map / MD / TXT..."></textarea>
-  <div style="display:flex;gap:4px;margin-bottom:8px"><button id="cpCode" style="flex:1">📋 產生並複製代碼</button><button class="pri" id="imCode" style="flex:1">📥 智慧匯入代碼</button></div>
-  <button class="exb sub" id="exDoc"><span>📘 Google 文件專用（帶大綱目錄）</span><span>.html</span></button>
-  <button class="exb" id="exMd"><span>📝 Markdown 結構筆記</span><span>.md</span></button>
-  <button class="exb" id="exTxt"><span>📄 整本純文字彙整</span><span>.txt</span></button>
-  <div style="display:flex;gap:4px;border-top:1px dashed var(--bd);padding-top:8px"><button id="ex" style="flex:1">💾 下載 .json 檔</button><button class="pri" id="im2" style="flex:1">📂 讀取任何檔案</button></div>
-</div></div>
-<div id="sd">
-  <div class="brand-hd">
-    <div><div class="title">🖋️ <span>Write</span> <span class="dot" id="dot" title="離線安全狀態燈"></span></div><div class="brand">by syv mere</div></div>
-    <button class="pri" id="ab">➕ 新書</button>
-  </div>
-  <div style="padding:8px;border-bottom:1px solid var(--bd);display:flex;gap:6px">
-    <select id="bs" style="flex:1;font-weight:700;min-width:0"></select>
-    <button id="rb">✏️</button><button id="db">🗑️</button>
-  </div>
-  <div class="tabs"><div class="tab act" id="ts">✍️ 正文</div><div class="tab" id="tl">🗂️ 設定集</div></div>
-  <div class="hd" style="font-size:13px">
-    <span id="ll">📑 無限風琴目錄</span>
-    <div style="display:flex;gap:6px"><button id="bi" class="sub">⚡批次</button><button class="pri" id="ai">➕ 根目錄</button></div>
-  </div>
-  <div id="tr"></div>
-  <div style="padding:8px;border-top:1px solid var(--bd);display:flex;gap:6px">
-    <button id="exo" class="sub" style="flex:1">⇄ 轉接匯出</button>
-    <button id="im" class="pri" style="flex:1">📥 匯入檔案</button>
-    <input type="file" id="if" hidden accept=".json,.txt,.md,.doc,.html,.htm">
-  </div>
-</div>
-<div id="mn">
-  <div id="br">
-    <div style="display:flex;align-items:center;gap:6px">
-      <button id="tg">📚 目錄</button><span id="wc" style="font-weight:700;color:var(--mt)">0字</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-      <button id="ptb" class="pri">🚪 任意門</button><button id="nb">🧭 跳轉</button>
-      <button id="addIllu">🖼️ +插畫</button><button id="bk">📂 +折疊條</button>
-      <button id="tb">🎨</button><button id="zh">👁️</button>
-    </div>
-  </div>
-  <input id="ti" placeholder="輸入章節或設定標題...">
-  <div id="ew"></div>
-  <input type="file" id="illuF" hidden accept="image/*">
-</div>
-<script>
-(()=>{
-  const $=i=>document.getElementById(i),C=x=>document.createElement(x),K='nStudioV5',TH_KEY='studio_theme_sync_v1',BR_KEY='studio_bridge_v1';
-  const THMS={
-    cream:{bg:'#f5f0e6',sd:'#efe9dc',cd:'#fbf8f3',tx:'#3d352e',mt:'#786c5e',ac:'#8c7355',gn:'#4a7c59',bd:'#dcd2be',inp:'rgba(255,255,255,.72)'},
-    dark:{bg:'#18181b',sd:'#202024',cd:'#242429',tx:'#f4f4f5',mt:'#a1a1aa',ac:'#b08968',gn:'#52b788',bd:'#3f3f46',inp:'rgba(0,0,0,.35)'},
-    mint:{bg:'#eef4f0',sd:'#e2ede6',cd:'#f8fbf9',tx:'#2c3e35',mt:'#5c7a6b',ac:'#5a8270',gn:'#3b7a57',bd:'#c7dfd1',inp:'rgba(255,255,255,.75)'},
-    sakura:{bg:'#f6eef2',sd:'#ede0e6',cd:'#fcf8fa',tx:'#422d37',mt:'#7d5a6a',ac:'#9e6b82',gn:'#7a4960',bd:'#dfc9d3',inp:'rgba(255,255,255,.75)'}
-  };
-  const DEF={b:'b1',m:'s',i:'s1',lT:['人','事','時','地','物'],bs:[{id:'b1',n:'我的作品',s:[{id:'s1',d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:[{id:'l1',d:0,ls:['人'],t:'主角設定',c:'',f:0,b:[],foot:''}]}]};
-  let D;try{D=JSON.parse(localStorage.getItem(K))||DEF}catch{D=DEF}
-  D.lT=D.lT||['人','事','時','地','物'];
-  const lvMap={冊:0,卷:1,篇:2,章:3,回:4,總類:0,分支:1,細項:2};
-  D.bs.forEach(b=>{['s','l'].forEach(k=>{b[k]=(b[k]||[]).map(x=>{if(typeof x.d!=='number')x.d=lvMap[x.l]||0;if(x.o?.trim())x.c='【大綱】'+x.o.trim()+'\n\n'+(x.c||'');delete x.o;if(x.imgs?.length&&!x.foot)x.foot=x.imgs[0];x.b=x.b||[];return x})})});
-  let curTh=JSON.parse(localStorage.getItem(TH_KEY)||'null')||{...THMS.cream};
-  const apTh=t=>{
-    curTh=Object.assign({},THMS.cream,t||{});let r=document.documentElement.style;
-    r.setProperty('--bg',curTh.bg);r.setProperty('--sd',curTh.sd||curTh.bg);r.setProperty('--cd',curTh.cd||curTh.card);
-    r.setProperty('--tx',curTh.tx||curTh.text);r.setProperty('--mt',curTh.mt||curTh.sub);r.setProperty('--ac',curTh.ac||curTh.accent);
-    r.setProperty('--gn',curTh.gn||curTh.green);r.setProperty('--bd',curTh.bd||curTh.border);r.setProperty('--inp',curTh.inp||'rgba(255,255,255,.72)');
-    $('cbg').value=curTh.bg;$('ccd').value=curTh.cd||curTh.card;$('ctx').value=curTh.tx||curTh.text;$('cac').value=curTh.ac||curTh.accent;$('cgn').value=curTh.gn||curTh.green;
-    try{localStorage.setItem(TH_KEY,JSON.stringify({bg:curTh.bg,sd:curTh.sd||curTh.bg,card:curTh.cd||curTh.card,bd:curTh.bd||curTh.border,txt:curTh.tx||curTh.text,sub:curTh.mt||curTh.sub,ac:curTh.ac||curTh.accent,gn:curTh.gn||curTh.green,inp:curTh.inp}))}catch{}
-  };
-  apTh(curTh);
-  const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D));$('dot').classList.add('ok')}catch{}};
-  const bk=()=>D.bs.find(x=>x.id===D.b)||D.bs[0],ls=()=>D.m==='s'?bk().s:bk().l,tog=v=>{$('sd').classList.toggle('open',v);$('ov').classList.toggle('show',v)};
-  const rBk=()=>{$('bs').innerHTML='';D.bs.forEach(x=>{let o=C('option');o.value=x.id;o.textContent=x.n;if(x.id===D.b)o.selected=1;$('bs').appendChild(o)})};
-  const subRange=(a,i)=>{let e=i+1,d=a[i].d||0;while(e<a.length&&(a[e].d||0)>d)e++;return[i,e]};
-  const movePack=(a,i,dir)=>{
-    let[s,e]=subRange(a,i),pk=a.slice(s,e),d=a[s].d||0;
-    if(dir<0){let p=s-1;while(p>=0&&(a[p].d||0)>d)p--;if(p<0||(a[p].d||0)<d)return;a.splice(s,e-s);a.splice(p,0,...pk);}
-    else{if(e>=a.length||(a[e].d||0)<d)return;let[,ne]=subRange(a,e);a.splice(s,e-s);a.splice(ne-(e-s),0,...pk);}
-  };
-  const uW=x=>{$('wc').innerText=((x.c||'')+(x.b||[]).map(k=>k.c||'').join('')).replace(/\s/g,'').length+'字'};
-  const rTr=()=>{
-    $('tr').innerHTML='';let a=ls(),hd=-1;
-    a.forEach((x,idx)=>{
-      let d=x.d||0;if(hd!==-1){if(d>hd)return;else hd=-1}
-      let hc=idx+1<a.length&&(a[idx+1].d||0)>d;if(hc&&x.f)hd=d;
-      let row=C('div');row.className='it'+(x.id===D.i?' act':'');row.style.marginLeft=Math.min(d,6)*14+'px';
-      let lf=C('div');lf.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:14px';
-      let tgs=(D.m==='l'&&x.ls?.length)?x.ls.map(t=>`<span class="tg2">${t}</span>`).join(''):'';
-      lf.innerHTML=`<span style="display:inline-block;width:18px">${hc?(x.f?'▶':'▼'):'📁'}</span>${tgs}${x.t||'未命名'}${x.foot?' 🎨':''}`;
-      if(hc)lf.firstChild.onclick=e=>{e.stopPropagation();x.f=!x.f;rTr();sv()};
-      let act=C('div');act.className='big-act';
-      act.innerHTML=`<button title="新增子資料夾">➕</button><button title="操作選單">⋯</button>`;
-      act.children[0].onclick=e=>{e.stopPropagation();opM(null,idx)};
-      act.children[1].onclick=e=>{e.stopPropagation();opAct(idx)};
-      row.append(lf,act);row.onclick=()=>{D.i=x.id;rTr();ld();tog(0);sv()};$('tr').appendChild(row);
-    });
-  };
-  function opAct(idx){
-    let a=ls(),x=a[idx];$('act-t').innerText=`📂 ${x.t||'未命名'}`;
-    let box=$('act-btns');box.innerHTML='';
-    const addB=(txt,cls,fn)=>{let b=C('button');b.className=cls;b.style.textAlign='left';b.innerText=txt;b.onclick=()=>{$('actm').style.display='none';fn()};box.appendChild(b)};
-    addB('⬆️ 整包資料夾上移','',()=>{movePack(a,idx,-1);rTr();sv()});
-    addB('⬇️ 整包資料夾下移','',()=>{movePack(a,idx,1);rTr();sv()});
-    addB('📦 整包搬移進其他資料夾 / 抽至最外層','sub',()=>opMove(idx));
-    addB('✏️ 修改標題與標籤','',()=>opM(x));
-    addB('🗑️ 整包刪除此資料夾','',()=>{let[s,e]=subRange(a,idx);if(a.length-(e-s)<1)return alert('至少需保留一個項目！');if(confirm(`確定連同底下共 ${e-s} 項一起刪除？`)){a.splice(s,e-s);if(!a.find(z=>z.id===D.i))D.i=a[0].id;rTr();ld();sv()}});
-    $('actm').style.display='flex';
-  }
-  function opMove(idx){
-    let a=ls(),[s,e]=subRange(a,idx),pk=a.slice(s,e),baseD=pk[0].d||0,box=$('mvl');box.innerHTML='';
-    const mkOpt=(label,fn)=>{let d=C('div');d.className='nc';d.innerHTML=`<b>${label}</b>`;d.onclick=()=>{a.splice(s,e-s);fn();$('mvm').style.display='none';rTr();sv()};box.appendChild(d)};
-    mkOpt('🏠 抽出來變成最外層（根目錄）',()=>{pk.forEach(z=>z.d=Math.max(0,(z.d||0)-baseD));a.push(...pk)});
-    a.forEach((tg,ti)=>{if(ti>=s&&ti<e)return;let pad=' '.repeat(tg.d||0);mkOpt(`${pad}📁 放進「${tg.t}」裡面`,()=>{let pos=a.findIndex(z=>z.id===tg.id),[,te]=subRange(a,pos),shift=(tg.d||0)+1-baseD;pk.forEach(z=>z.d=Math.max(0,(z.d||0)+shift));a.splice(te,0,...pk)})});
-    $('mvm').style.display='flex';
-  }
-  const rEd=x=>{
-    let w=$('ew');w.innerHTML='';x.b=x.b||[];
-    let m=C('textarea');m.className='mtx';m.value=x.c||'';m.placeholder='開始寫下你的故事……';m.oninput=()=>{x.c=m.value;uW(x);sv()};w.appendChild(m);
-    x.b.forEach((k,idx)=>{
-      if(k.tp==='img'){
-        let box=C('div');box.className='illu-card';
-        box.innerHTML=`<div class="blk-bar" style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--ac);font-weight:700">🖼️ 內文插畫</span><button style="padding:2px 8px;min-height:26px" onclick="">✕ 移除</button></div><img src="${k.u}"><input class="illu-cap" placeholder="輸入插畫圖說（選填）..." value="${k.cap||''}">`;
-        box.querySelector('button').onclick=()=>{x.b.splice(idx,1);rEd(x);sv()};
-        box.querySelector('input').oninput=e=>{k.cap=e.target.value;sv()};w.appendChild(box);
-      }else{
-        let box=C('div');box.className='acc',hd=C('div');hd.className='acc-h';
-        hd.innerHTML=`<span>${k.f?'▶':'▼'} ${k.t}</span><div class="big-act"><button>✎</button><button>✕</button></div>`;
-        let bd=C('div');bd.className='acc-b';bd.style.display=k.f?'none':'block';
-        let ta=C('textarea');ta.value=k.c||'';ta.placeholder='補充設定、伏筆或細節筆記...';ta.oninput=()=>{k.c=ta.value;uW(x);sv()};
-        hd.firstChild.onclick=()=>{k.f=!k.f;rEd(x);sv()};
-        hd.lastChild.children[0].onclick=e=>{e.stopPropagation();let n=prompt('修改折疊標題：',k.t);if(n){k.t=n;rEd(x);sv()}};
-        hd.lastChild.children[1].onclick=e=>{e.stopPropagation();if(confirm('刪除此折疊條？')){x.b.splice(idx,1);rEd(x);uW(x);sv()}};
-        bd.appendChild(ta);box.append(hd,bd);w.appendChild(box);
-      }
-    });
-    let ft=C('div');ft.className='foot-box';
-    ft.innerHTML=x.foot?`<div style="font-size:12px;color:var(--ac);font-weight:700;margin-bottom:6px">🎨 章末頁尾插畫（電子書閱讀器將顯示於本頁最底部）</div><img src="${x.foot}" style="max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--bd)"><div style="margin-top:6px;display:flex;gap:8px;justify-content:center"><button class="sub" id="chgFt">🖼️ 更換頁尾插畫</button><button id="delFt">🗑️ 移除</button></div>`:`<button class="sub" id="chgFt" style="width:100%;border-style:dashed">🎨 設定本章「頁尾插畫」（輕小說章末彩頁感）</button>`;
-    w.appendChild(ft);
-    $('chgFt').onclick=()=>{illuMode='foot';$('illuF').click()};
-    if($('delFt'))$('delFt').onclick=()=>{x.foot='';rEd(x);rTr();sv()};
-  };
-  let illuMode='blk';
-  $('addIllu').onclick=()=>{illuMode='blk';$('illuF').click()};
-  $('illuF').onchange=e=>{
-    let f=e.target.files[0],x=ls().find(z=>z.id===D.i);if(!f||!x)return;
-    let r=new FileReader();r.onload=v=>{let i=new Image();i.onload=()=>{let c=C('canvas'),s=Math.min(1,820/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',.76);if(illuMode==='foot')x.foot=u;else{x.b=x.b||[];x.b.push({tp:'img',u,cap:''})}rEd(x);rTr();sv()};i.src=v.target.result};r.readAsDataURL(f);e.target.value='';
-  };
-  const ld=()=>{let x=ls().find(z=>z.id===D.i)||ls()[0];if(!x)return;D.i=x.id;$('ti').value=x.t||'';rEd(x);uW(x)};
-  const sw=m=>{D.m=m;$('ts').classList.toggle('act',m==='s');$('tl').classList.toggle('act',m==='l');if(!ls().find(z=>z.id===D.i))D.i=ls()[0]?.id;rTr();ld();sv()};
-  $('bk').onclick=()=>{let x=ls().find(z=>z.id===D.i),t=x&&prompt('折疊條標題：','補充設定與伏筆');if(t){x.b=x.b||[];x.b.push({tp:'acc',t,c:'',f:0});rEd(x);sv()}};
-  let navF='all';
-  function rNav(){
-    let q=$('nq').value.trim().toLowerCase(),box=$('nl');box.innerHTML='';let b=bk();
-    [['✍️ 正文','s',b.s],['🗂️ 設定','l',b.l]].forEach(([g,md,arr])=>{
-      if(navF!=='all'&&navF!==md)return;
-      let path=[];
-      arr.forEach(x=>{
-        let d=x.d||0;path=path.slice(0,d);path[d]=x.t||'未命名';
-        let fullP=path.join(' › '),tgs=(x.ls||[]).join('·');
-        let txt=(x.c||'')+(x.b||[]).map(k=>k.c||'').join('');
-        if(q&&!(fullP+tgs+txt).toLowerCase().includes(q))return;
-        let c=C('div');c.className='nc';
-        c.innerHTML=`<div style="font-size:11.5px;color:var(--ac);font-weight:700">${g}${tgs?'・['+tgs+']':''}</div><div style="font-size:14px;font-weight:700;margin:2px 0">${fullP}</div><div style="font-size:12px;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${txt.slice(0,45)||'（空白資料夾）'}</div>`;
-        c.onclick=()=>{$('nm').style.display='none';D.i=x.id;sw(md)};box.appendChild(c);
-      });
-    });
-  }
-  $('nb').onclick=()=>{$('nq').value='';rNav();$('nm').style.display='flex'};$('nx').onclick=()=>$('nm').style.display='none';$('nq').oninput=rNav;
-  document.querySelectorAll('.nf').forEach(b=>b.onclick=()=>{navF=b.dataset.f;document.querySelectorAll('.nf').forEach(k=>k.className='nf'+(k===b?' pri':''));rNav()});
-  let cTs=[],eO=null,pIdx=-1;
-  function opM(tg,parentIdx=-1){
-    eO=tg||null;pIdx=parentIdx;let isS=D.m==='s';cTs=tg?.ls?[...tg.ls]:[];
-    $('mt').innerText=tg?'✏️ 修改資料夾':(parentIdx>=0?`➕ 在「${ls()[parentIdx]?.t}」下新增子資料夾`:'➕ 新增最外層資料夾');
-    $('mi').value=tg?tg.t:'';$('mTagBox').style.display=isS?'none':'block';$('mg2').innerHTML='';
-    if(!isS)D.lT.forEach(t=>{let b=C('button');b.textContent=t;if(cTs.includes(t))b.className='sub';b.onclick=()=>{let i=cTs.indexOf(t);if(i>-1)cTs.splice(i,1);else cTs.push(t);b.className=cTs.includes(t)?'sub':''};$('mg2').appendChild(b)});
-    $('md').style.display='flex';
-  }
-  $('ai').onclick=()=>opM(null,-1);
-  $('bi').onclick=()=>{
-    let t=prompt('請貼上文字（每張卡用 === 分隔，開頭幾個 # 代表第幾層資料夾）：');if(!t)return;
-    t.split('===').map(s=>s.trim()).filter(Boolean).forEach(blk=>{
-      let lines=blk.split('\n'),hd=lines.shift().trim(),hm=hd.match(/^(#+)\s*(.*)$/);
-      let d=hm?Math.max(0,hm[1].length-1):0,tt=(hm?hm[2]:hd).trim()||'未命名';
-      let o={id:'i'+Date.now()+Math.random().toString(36).slice(2,5),d,t:tt,c:lines.join('\n').trim(),f:0,b:[],foot:''};
-      if(D.m==='l')o.ls=[];ls().push(o);D.i=o.id;
-    });rTr();ld();sv();alert('✨ 批次建卡完成！');
-  };
-  $('m0').onclick=()=>$('md').style.display='none';
-  $('m1').onclick=()=>{
-    let isS=D.m==='s',v=$('mi').value.trim();
-    if(eO){if(!isS)eO.ls=[...cTs];if(v)eO.t=v;}
-    else{let a=ls(),id='i'+Date.now(),d=pIdx>=0?(a[pIdx].d||0)+1:0,o={id,d,t:v||(isS?'新章節':'新設定'),c:'',f:0,b:[],foot:''};if(!isS)o.ls=[...cTs];if(pIdx>=0){a[pIdx].f=0;let[,te]=subRange(a,pIdx);a.splice(te,0,o)}else a.push(o);D.i=id;}
-    $('md').style.display='none';rTr();ld();sv();
-  };
-  $('upB').onclick=()=>$('mn').scrollTo({top:0,behavior:'smooth'});$('dnB').onclick=()=>$('mn').scrollTo({top:$('mn').scrollHeight,behavior:'smooth'});
-  $('zh').onclick=()=>document.body.classList.add('zen');$('zb').onclick=()=>document.body.classList.remove('zen');
-  $('tb').onclick=()=>{$('thm').style.display='flex'};$('tx0').onclick=$('tx1').onclick=()=>{$('thm').style.display='none'};
-  document.querySelectorAll('.tp').forEach(b=>b.onclick=()=>apTh(THMS[b.dataset.k]));
-  $('cbg').oninput=e=>apTh({...curTh,bg:e.target.value,sd:e.target.value,inp:parseInt(e.target.value.slice(1),16)<0x888888?'rgba(0,0,0,.35)':'rgba(255,255,255,.72)'});
-  $('ccd').oninput=e=>apTh({...curTh,cd:e.target.value,card:e.target.value});$('ctx').oninput=e=>apTh({...curTh,tx:e.target.value,text:e.target.value});
-  $('cac').oninput=e=>apTh({...curTh,ac:e.target.value,accent:e.target.value});$('cgn').oninput=e=>apTh({...curTh,gn:e.target.value,green:e.target.value});
-  $('actx').onclick=()=>$('actm').style.display='none';$('mvx').onclick=()=>$('mvm').style.display='none';
-  $('tg').onclick=()=>tog(1);$('ov').onclick=()=>tog(0);$('ts').onclick=()=>sw('s');$('tl').onclick=()=>sw('l');
-  $('bs').onchange=e=>{D.b=e.target.value;D.i=ls()[0]?.id;rTr();ld();sv()};
-  $('ab').onclick=()=>{let n=prompt('新書書名：');if(n){let id='b'+Date.now();D.bs.push({id,n,s:[{id:'s'+Date.now(),d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:[{id:'l'+Date.now(),d:0,ls:['人'],t:'基礎設定',c:'',f:0,b:[],foot:''}]});D.b=id;rBk();sw('s')}};
-  $('rb').onclick=()=>{let n=prompt('修改書名：',bk().n);if(n){bk().n=n;rBk();sv()}};
-  $('db').onclick=()=>{if(D.bs.length>1&&confirm('確定刪除整本書？')){D.bs=D.bs.filter(x=>x.id!==D.b);D.b=D.bs[0].id;rBk();sw('s')}};
-  $('ti').oninput=()=>{let x=ls().find(z=>z.id===D.i);if(x){x.t=$('ti').value;rTr();sv()}};
-  const jumpTool=(file,payload)=>{sv();try{localStorage.setItem(BR_KEY,JSON.stringify(payload))}catch{}location.href=file};
-  $('ptb').onclick=()=>{$('ptm').style.display='flex'};$('ptx').onclick=()=>$('ptm').style.display='none';
-  $('goReader').onclick=()=>jumpTool('reader.html',{from:'write',bookId:D.b,chapId:D.i,mode:D.m});
-  $('goWiki').onclick=()=>jumpTool('wiki.html',{from:'write',book:bk()});
-  $('goMap').onclick=()=>jumpTool('map.html',{from:'write',book:bk()});
-  $('goStudio').onclick=()=>jumpTool('index.html',{from:'write'});
-  const dl=(b,n)=>{let a=C('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove()};
-  const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const getExObj=()=>{let all=$('exAll').checked,out=all?JSON.parse(JSON.stringify(D)):{book:bk()};if($('exTh').checked)out.theme=JSON.parse(localStorage.getItem(TH_KEY)||'null');return out;};
-  $('exo').onclick=()=>{$('exbn').innerText=bk().n;$('tbox').value=JSON.stringify(getExObj());$('exm').style.display='flex'};
-  $('exx').onclick=()=>$('exm').style.display='none';
-  $('cpCode').onclick=()=>{let str=JSON.stringify(getExObj());$('tbox').value=str;$('tbox').select();try{navigator.clipboard.writeText(str)}catch{}alert('📋 已產生並複製代碼！')};
-  $('exDoc').onclick=()=>{
-    let b=bk(),h=`<!DOCTYPE html><html><head><meta charset='utf-8'><title>${esc(b.n)}</title><style>body{font-family:sans-serif;line-height:1.9;color:#222;max-width:680px;margin:0 auto;padding:16px}h1{color:#4a7c59;border-bottom:2px solid #4a7c59}h2{color:#8c7355;background:#f5f0e6;padding:6px 10px}p{white-space:pre-wrap;text-indent:2em}.il{text-align:center;margin:14px 0}.il img{max-width:100%;border-radius:8px}</style></head><body><h1>📖 ${esc(b.n)}</h1>`;
-    const rSec=(t,a)=>{if(!a?.length)return;h+=`<h2>${t}</h2>`;a.forEach(x=>{h+=`<h3>${esc(x.t||'未命名')}</h3><p>${esc(x.c)}</p>`;(x.b||[]).forEach(k=>{if(k.tp==='img')h+=`<div class="il"><img src="${k.u}"><div>${esc(k.cap)}</div></div>`;else h+=`<blockquote><b>${esc(k.t)}</b><p>${esc(k.c)}</p></blockquote>`});if(x.foot)h+=`<div class="il"><img src="${x.foot}"></div>`})};
-    rSec('✍️ 正文篇章',b.s);rSec('🗂️ 世界觀與設定集',b.l);dl(new Blob([h+'</body></html>'],{type:'text/html;charset=utf-8'}),b.n+'_電子書版.html');$('exm').style.display='none';
-  };
-  $('exMd').onclick=()=>{let b=bk(),out=`# 📖 ${b.n}\n\n`;[['✍️ 正文',b.s],['🗂️ 設定集',b.l]].forEach(([t,a])=>{if(a?.length){out+=`## ${t}\n\n`;a.forEach(x=>{out+=`${'#'.repeat(Math.min(4,(x.d||0)+3))} ${x.t}\n${x.c||''}\n\n`})}});dl(new Blob([out],{type:'text/markdown;charset=utf-8'}),b.n+'.md');$('exm').style.display='none'};
-  $('exTxt').onclick=()=>{let b=bk(),out=`【${b.n}】\n====================\n`;[['正文',b.s],['設定集',b.l]].forEach(([t,a])=>{if(a?.length){out+=`\n◆ ${t}\n`;a.forEach(x=>{out+=`\n${' '.repeat(x.d||0)}【${x.t}】\n${x.c||''}\n`})}});dl(new Blob([out],{type:'text/plain;charset=utf-8'}),b.n+'.txt');$('exm').style.display='none'};
-  $('ex').onclick=()=>{dl(new Blob([JSON.stringify(getExObj(),null,2)],{type:'application/json'}),($('exAll').checked?'書櫃總備份_':bk().n+'_')+new Date().toISOString().slice(0,10)+'.json');$('exm').style.display='none'};
-  function parseAny(raw,defT){raw=raw.trim();if(!raw)return;try{let o=JSON.parse(raw);if(o.theme)apTh(o.theme);if(o.book){let nb=o.book;nb.id='b'+Date.now();D.bs.push(nb);D.b=nb.id;rBk();sw('s');return alert('🎉 已匯入《'+nb.n+'》！')}if(o.bs){if(confirm('按「確定」合併新增書櫃，按「取消」覆蓋還原：'))o.bs.forEach(nb=>{nb.id='b'+Date.now()+Math.random().toString(36).slice(2,4);D.bs.push(nb)});else D=o;rBk();sw('s');return alert('✅ 書庫匯入成功！')}if(o.groups&&o.wikis){let g=o.curGroup||o.groups[0],lArr=(o.wikis[g]||[]).map((w,i)=>({id:'w'+Date.now()+i,d:0,ls:w.tags||[],t:w.name||'未命名',c:(w.metas||[]).map(m=>`${m.k}：${m.v}`).join('\n')+'\n\n'+(w.blocks||[]).map(b=>`【${b.h}】\n${b.b||''}`).join('\n\n'),f:0,b:[],foot:w.imgs?.[0]?.url||''}));let id='b'+Date.now();D.bs.push({id,n:g+'_百科轉入',s:[{id:'s'+Date.now(),d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:lArr.length?lArr:[{id:'l'+Date.now(),d:0,ls:[],t:'總綱',c:'',f:0,b:[],foot:''}]});D.b=id;rBk();sw('l');return alert('📖 已從百科轉入設定！')}}catch{}let id='b'+Date.now();D.bs.push({id,n:defT||'筆記匯入',s:[{id:'s'+Date.now(),d:0,t:defT||'第一章',c:raw,f:0,b:[],foot:''}],l:[{id:'l'+Date.now(),d:0,ls:[],t:'基礎設定',c:'',f:0,b:[],foot:''}]});D.b=id;rBk();sw('s');alert('📝 已建立新作品！')}
-  $('imCode').onclick=()=>{parseAny($('tbox').value,'貼上匯入');$('exm').style.display='none'};
-  $('im').onclick=$('im2').onclick=()=>{$('if').value='';$('if').click()};
-  $('if').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=v=>{parseAny(v.target.result,f.name.replace(/\.[^.]+$/,''));$('exm').style.display='none'};r.readAsText(f,'UTF-8')};
-  const br=JSON.parse(localStorage.getItem(BR_KEY)||'null');
-  if(br){localStorage.removeItem(BR_KEY);if(br.from==='wiki'&&br.world){let lArr=(br.wikis||[]).map((w,i)=>({id:'w'+Date.now()+i,d:0,ls:w.tags||[],t:w.name,c:(w.metas||[]).map(m=>`${m.k}：${m.v}`).join('\n')+'\n\n'+(w.blocks||[]).map(b=>`【${b.h}】\n${b.b||''}`).join('\n\n'),f:0,b:[],foot:w.imgs?.[0]?.url||''}));let id='b'+Date.now();D.bs.push({id,n:br.world+'_百科設定',s:[{id:'s'+Date.now(),d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:lArr.length?lArr:[{id:'l'+Date.now(),d:0,ls:[],t:'總綱',c:'',f:0,b:[],foot:''}]});D.b=id;D.m='l';}else if(br.from==='map'&&br.pins){let lArr=br.pins.map((p,i)=>({id:'p'+Date.now()+i,d:0,ls:['地'],t:p.n,c:(p.f?`勢力：${p.f}\n`:'')+(p.r?`區域：${p.r}\n`:'')+(p.d||''),f:0,b:[],foot:''}));let id='b'+Date.now();D.bs.push({id,n:'地圖設定同步',s:[{id:'s'+Date.now(),d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:lArr});D.b=id;D.m='l';}else if(br.bookId){D.b=br.bookId;if(br.chapId)D.i=br.chapId;if(br.mode)D.m=br.mode;}}
-  rBk();sw(D.m||'s');
-})();
-</script>
-</body>
-</html>
+<div id="md" class="mdl"><div class="bx"><b id="mt"></b><div id="mTagBox"><div style="font-size:12px;color:var(--mt);margin-top:8px">🏷 複選標籤</div><div id="mg2" style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"></div></div><input id="mi" placeholder="輸入標題..." style="width:100%;margin:8px 0 12px"><div style="display:flex;gap:8px;justify-content:flex-end"><button id="m0">取消</button><button class="pri" id="m1">確定</button></div></div></div>
+<div id="actm" class="mdl"><div class="bx"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b id="act-t">操作</b><button id="actx">✕</button></div><div style="display:flex;flex-direction:column;gap:8px" id="act-btns"></div></div></div>
+<div id="mvm" class="mdl"><div class="bx"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>📦 搬移至...</b><button id="mvx">✕</button></div><div id="mvl"></div></div></div>
+<div id="nm" class="mdl"><div class="bx"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🧭 智慧跳轉</b><button id="nx">✕</button></div><div style="display:flex;gap:6px;margin-bottom:8px"><button class="nf pri" data-f="all" style="flex:1">全部</button><button class="nf" data-f="s" style="flex:1">✍ 正文</button><button class="nf" data-f="l" style="flex:1">🗂 設定</button></div><input id="nq" placeholder="🔍 搜尋..." style="width:100%;margin-bottom:8px"><div id="nl"></div></div></div>
+<div id="ptm" class="mdl"><div class="bx"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🚪 全站任意門（智慧同步＋瞬移）</b><button id="ptx">✕</button></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<button class="pri" id="goReader" style="text-align:left">📕 用 Reader 試閱電子書</button>
+<button class="sub" id="goWiki" style="text-align:left">📖 同步「設定集」至 Wiki 並造訪</button>
+<button class="sub" id="goMap" style="text-align:left">🗺 推送「地點設定」至 Map 並造訪</button>
+<button id="goStudio" style="text-align:left">🧰 返回 Studio 中控台</button>
+</div></div></div>
+<div id="thm" class="mdl"><div class="bx"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🎨 全站調色盤</b><button id="tx0">✕</button></div>
+<div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap"><button class="tp" data-k="0">📜 米杏</button><button class="tp" data-k="1">🌙 深夜</button><button class="tp" data-k="2">🌿 青瓷</button><button class="tp" data-k="3">🌸 絳紫</button></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;font-size:12px">
+<label class="cr">大背景<input type="color" id="cbg" style="width:40px;height:26px;border:none;padding:0"></label><label class="cr">卡片底<input type="color" id="ccd" style="width:40px;height:26px;border:none;padding:0"></label>
+<label class="cr">文字色<input type="color" id="ctx" style="width:40px;height:26px;border:none;padding:0"></label><label class="cr">強調色<input type="color" id="cac" style="width:40px;height:26px;border:none;padding:0"></label>
+<label class="cr">點綴色<input type="color" id="cgn" style="width:40px;height:26px;border:none;padding:0"></label></div><button class="pri" id="tx1" style="width:100%">完成</button></div></div>
+<div id="exm" class="mdl"><div class="bx"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⇄ 萬能轉接中心</b><button id="exx">✕</button></div>
+<div style="display:flex;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap"><label><input type="checkbox" id="exAll" checked> 匯出全部書庫</label><label><input type="checkbox" id="exTh" checked> 附帶配色</label></div>
+<textarea id="tbox" rows="3" style="width:100%;margin-bottom:6px" placeholder="貼入代碼 / JSON / MD / TXT..."></textarea>
+<div style="display:flex;gap:4px;margin-bottom:8px"><button id="cpCode" style="flex:1">📋 複製代碼</button><button class="pri" id="imCode" style="flex:1">📥 智慧匯入</button></div>
+<button class="exb sub" id="exDoc"><span>📘 Google 文件 (.html)</span><span>.html</span></button><button class="exb" id="exMd"><span>📝 Markdown</span><span>.md</span></button><button class="exb" id="exTxt"><span>📄 純文字</span><span>.txt</span></button>
+<div style="display:flex;gap:4px;border-top:1px dashed var(--bd);padding-top:8px"><button id="ex" style="flex:1">💾 .json</button><button class="pri" id="im2" style="flex:1">📂 讀檔</button></div></div></div>
+<div id="sd"><div class="brand-hd"><div><div class="title">🖋 <span>Write</span> <span class="dot" id="dot"></span></div><div class="brand">by syv mere</div></div><button class="pri" id="ab">➕ 新書</button></div>
+<div style="padding:8px;border-bottom:1px solid var(--bd);display:flex;gap:6px"><select id="bs" style="flex:1;font-weight:700;min-width:0"></select><button id="rb">✏</button><button id="db">🗑</button></div>
+<div class="tabs"><div class="tab act" id="ts">✍ 正文</div><div class="tab" id="tl">🗂 設定集</div></div>
+<div class="hd" style="font-size:13px"><span>📑 風琴目錄</span><div style="display:flex;gap:6px"><button id="bi" class="sub">⚡批次</button><button class="pri" id="ai">➕ 根目錄</button></div></div>
+<div id="tr"></div>
+<div style="padding:8px;border-top:1px solid var(--bd);display:flex;gap:6px"><button id="exo" class="sub" style="flex:1">⇄ 轉接</button><button id="im" class="pri" style="flex:1">📥 匯入</button><input type="file" id="if" hidden accept=".json,.txt,.md,.doc,.html,.htm"></div></div>
+<div id="mn"><div id="br"><div style="display:flex;align-items:center;gap:6px"><button id="tg">📚 目錄</button><span id="wc" style="font-weight:700;color:var(--mt)">0字</span></div>
+<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><button id="ptb" class="pri">🚪 任意門</button><button id="nb">🧭 跳轉</button><button id="addIllu">🖼 +插畫</button><button id="bk">📂 +折疊</button><button id="tb">🎨</button><button id="zh">👁</button></div></div>
+<input id="ti" placeholder="輸入標題..."><div id="ew"></div><input type="file" id="illuF" hidden accept="image/*"></div>
+<script>(()=>{
+const $=i=>document.getElementById(i),C=x=>document.createElement(x),K='nStudioV5',TH='studio_theme_sync_v1',BR='studio_bridge_v1',P=[
+{bg:'#f5f0e6',sd:'#efe9dc',cd:'#fbf8f3',tx:'#3d352e',mt:'#786c5e',ac:'#8c7355',gn:'#4a7c59',bd:'#dcd2be',inp:'rgba(255,255,255,.72)'},
+{bg:'#18181b',sd:'#202024',cd:'#242429',tx:'#f4f4f5',mt:'#a1a1aa',ac:'#b08968',gn:'#52b788',bd:'#3f3f46',inp:'rgba(0,0,0,.35)'},
+{bg:'#eef4f0',sd:'#e2ede6',cd:'#f8fbf9',tx:'#2c3e35',mt:'#5c7a6b',ac:'#5a8270',gn:'#3b7a57',bd:'#c7dfd1',inp:'rgba(255,255,255,.75)'},
+{bg:'#f6eef2',sd:'#ede0e6',cd:'#fcf8fa',tx:'#422d37',mt:'#7d5a6a',ac:'#9e6b82',gn:'#7a4960',bd:'#dfc9d3',inp:'rgba(255,255,255,.75)'}];
+const DEF={b:'b1',m:'s',i:'s1',lT:['人','事','時','地','物'],bs:[{id:'b1',n:'我的作品',s:[{id:'s1',d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:[{id:'l1',d:0,ls:['人'],t:'主角設定',c:'',f:0,b:[],foot:''}]}]};
+let D;try{D=JSON.parse(localStorage.getItem(K))||DEF}catch{D=DEF}D.lT=D.lT||['人','事','時','地','物'];
+let curTh=JSON.parse(localStorage.getItem(TH)||'null')||{...P[0]};
+const apTh=t=>{curTh={...P[0],...t};let r=document.documentElement.style;[['bg','bg'],['sd','sd'],['cd','card'],['tx','text'],['mt','sub'],['ac','accent'],['gn','green'],['bd','border'],['inp','inp']].forEach(([a,b])=>r.setProperty('--'+a,curTh[a]||curTh[b]||P[0][a]));$('cbg').value=curTh.bg;$('ccd').value=curTh.cd||curTh.card;$('ctx').value=curTh.tx||curTh.text;$('cac').value=curTh.ac||curTh.accent;$('cgn').value=curTh.gn||curTh.green;try{localStorage.setItem(TH,JSON.stringify({bg:curTh.bg,sd:curTh.sd||curTh.bg,card:curTh.cd||curTh.card,bd:curTh.bd||curTh.border,txt:curTh.tx||curTh.text,sub:curTh.mt||curTh.sub,ac:curTh.ac||curTh.accent,gn:curTh.gn||curTh.green,inp:curTh.inp}))}catch{}};apTh(curTh);
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D));$('dot').classList.add('ok')}catch{}},bk=()=>D.bs.find(x=>x.id===D.b)||D.bs[0],ls=()=>D.m==='s'?bk().s:bk().l,tog=v=>{$('sd').classList.toggle('open',v);$('ov').classList.toggle('show',v)};
+const rBk=()=>{$('bs').innerHTML='';D.bs.forEach(x=>{let o=C('option');o.value=x.id;o.textContent=x.n;if(x.id===D.b)o.selected=1;$('bs').appendChild(o)})};
+const subRange=(a,i)=>{let e=i+1,d=a[i].d||0;while(e<a.length&&(a[e].d||0)>d)e++;return[i,e]};
+const movePack=(a,i,dir)=>{let[s,e]=subRange(a,i),pk=a.slice(s,e),d=a[s].d||0;if(dir<0){let p=s-1;while(p>=0&&(a[p].d||0)>d)p--;if(p<0||(a[p].d||0)<d)return;a.splice(s,e-s);a.splice(p,0,...pk)}else{if(e>=a.length||(a[e].d||0)<d)return;let[,ne]=subRange(a,e);a.splice(s,e-s);a.splice(ne-(e-s),0,...pk)}};
+const uW=x=>{$('wc').innerText=((x.c||'')+(x.b||[]).map(k=>k.c||'').join('')).replace(/\s/g,'').length+'字'};
+const rTr=()=>{$('tr').innerHTML='';let a=ls(),hd=-1;a.forEach((x,idx)=>{let d=x.d||0;if(hd!==-1){if(d>hd)return;else hd=-1}let hc=idx+1<a.length&&(a[idx+1].d||0)>d;if(hc&&x.f)hd=d;let row=C('div');row.className='it'+(x.id===D.i?' act':'');row.style.marginLeft=Math.min(d,6)*14+'px';let lf=C('div');lf.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;font-size:14px';let tgs=(D.m==='l'&&x.ls?.length)?x.ls.map(t=>`<span class="tg2">${t}</span>`).join(''):'';lf.innerHTML=`<span style="display:inline-block;width:18px">${hc?(x.f?'▶':'▼'):'📁'}</span>${tgs}${x.t||'未命名'}${x.foot?' 🎨':''}`;if(hc)lf.firstChild.onclick=e=>{e.stopPropagation();x.f=!x.f;rTr();sv()};let act=C('div');act.className='big-act';act.innerHTML=`<button>➕</button><button>⋯</button>`;act.children[0].onclick=e=>{e.stopPropagation();opM(null,idx)};act.children[1].onclick=e=>{e.stopPropagation();opAct(idx)};row.append(lf,act);row.onclick=()=>{D.i=x.id;rTr();ld();tog(0);sv()};$('tr').appendChild(row)})};
+function opAct(idx){let a=ls(),x=a[idx];$('act-t').innerText=`📂 ${x.t||'未命名'}`;let box=$('act-btns');box.innerHTML='';const addB=(t,c,f)=>{let b=C('button');b.className=c;b.style.textAlign='left';b.innerText=t;b.onclick=()=>{$('actm').style.display='none';f()};box.appendChild(b)};addB('⬆ 上移','',()=>{movePack(a,idx,-1);rTr();sv()});addB('⬇ 下移','',()=>{movePack(a,idx,1);rTr();sv()});addB('📦 搬移至...','sub',()=>opMove(idx));addB('✏ 修改標題與標籤','',()=>opM(x));addB('🗑 刪除此資料夾','',()=>{let[s,e]=subRange(a,idx);if(a.length-(e-s)<1)return alert('至少留一項');if(confirm(`刪除共 ${e-s} 項？`)){a.splice(s,e-s);if(!a.find(z=>z.id===D.i))D.i=a[0].id;rTr();ld();sv()}});$('actm').style.display='flex'}
+function opMove(idx){let a=ls(),[s,e]=subRange(a,idx),pk=a.slice(s,e),bd=pk[0].d||0,box=$('mvl');box.innerHTML='';const mk=(l,f)=>{let d=C('div');d.className='nc';d.innerHTML=`<b>${l}</b>`;d.onclick=()=>{a.splice(s,e-s);f();$('mvm').style.display='none';rTr();sv()};box.appendChild(d)};mk('🏠 抽至最外層',()=>{pk.forEach(z=>z.d=Math.max(0,(z.d||0)-bd));a.push(...pk)});a.forEach((tg,ti)=>{if(ti>=s&&ti<e)return;mk(`${' '.repeat(tg.d||0)}📁 放進「${tg.t}」`,()=>{let pos=a.findIndex(z=>z.id===tg.id),[,te]=subRange(a,pos),sh=(tg.d||0)+1-bd;pk.forEach(z=>z.d=Math.max(0,(z.d||0)+sh));a.splice(te,0,...pk)})});$('mvm').style.display='flex'}
+const rEd=x=>{let w=$('ew');w.innerHTML='';x.b=x.b||[];let m=C('textarea');m.className='mtx';m.value=x.c||'';m.placeholder='開始寫下你的故事……';m.oninput=()=>{x.c=m.value;uW(x);sv()};w.appendChild(m);x.b.forEach((k,idx)=>{if(k.tp==='img'){let box=C('div');box.className='illu-card';box.innerHTML=`<div class="blk-bar" style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;color:var(--ac);font-weight:700">🖼 內文插畫</span><button style="padding:2px 8px;min-height:26px">✕</button></div><img src="${k.u}"><input class="illu-cap" placeholder="插畫圖說..." value="${k.cap||''}">`;box.querySelector('button').onclick=()=>{x.b.splice(idx,1);rEd(x);sv()};box.querySelector('input').oninput=e=>{k.cap=e.target.value;sv()};w.appendChild(box)}else{let box=C('div');box.className='acc',hd=C('div');hd.className='acc-h';hd.innerHTML=`<span>${k.f?'▶':'▼'} ${k.t}</span><div class="big-act"><button>✎</button><button>✕</button></div>`;let bd=C('div');bd.className='acc-b';bd.style.display=k.f?'none':'block';let ta=C('textarea');ta.value=k.c||'';ta.placeholder='補充筆記...';ta.oninput=()=>{k.c=ta.value;uW(x);sv()};hd.firstChild.onclick=()=>{k.f=!k.f;rEd(x);sv()};hd.lastChild.children[0].onclick=e=>{e.stopPropagation();let n=prompt('標題：',k.t);if(n){k.t=n;rEd(x);sv()}};hd.lastChild.children[1].onclick=e=>{e.stopPropagation();if(confirm('刪除？')){x.b.splice(idx,1);rEd(x);uW(x);sv()}};bd.appendChild(ta);box.append(hd,bd);w.appendChild(box)}});let ft=C('div');ft.className='foot-box';ft.innerHTML=x.foot?`<div style="font-size:12px;color:var(--ac);font-weight:700;margin-bottom:6px">🎨 章末頁尾插畫</div><img src="${x.foot}" style="max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--bd)"><div style="margin-top:6px;display:flex;gap:8px;justify-content:center"><button class="sub" id="chgFt">🖼 更換</button><button id="delFt">🗑 移除</button></div>`:`<button class="sub" id="chgFt" style="width:100%;border-style:dashed">🎨 設定章末「頁尾插畫」</button>`;w.appendChild(ft);$('chgFt').onclick=()=>{illuMode='foot';$('illuF').click()};if($('delFt'))$('delFt').onclick=()=>{x.foot='';rEd(x);rTr();sv()}};
+let illuMode='blk';$('addIllu').onclick=()=>{illuMode='blk';$('illuF').click()};
+$('illuF').onchange=e=>{let f=e.target.files[0],x=ls().find(z=>z.id===D.i);if(!f||!x)return;let r=new FileReader();r.onload=v=>{let i=new Image();i.onload=()=>{let c=C('canvas'),s=Math.min(1,820/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);let u=c.toDataURL('image/jpeg',.76);if(illuMode==='foot')x.foot=u;else{x.b=x.b||[];x.b.push({tp:'img',u,cap:''})}rEd(x);rTr();sv()};i.src=v.target.result};r.readAsDataURL(f);e.target.value=''};
+const ld=()=>{let x=ls().find(z=>z.id===D.i)||ls()[0];if(!x)return;D.i=x.id;$('ti').value=x.t||'';rEd(x);uW(x)},sw=m=>{D.m=m;$('ts').classList.toggle('act',m==='s');$('tl').classList.toggle('act',m==='l');if(!ls().find(z=>z.id===D.i))D.i=ls()[0]?.id;rTr();ld();sv()};
+$('bk').onclick=()=>{let x=ls().find(z=>z.id===D.i),t=x&&prompt('折疊標題：','補充設定');if(t){x.b=x.b||[];x.b.push({tp:'acc',t,c:'',f:0});rEd(x);sv()}};
+let navF='all';function rNav(){let q=$('nq').value.trim().toLowerCase(),box=$('nl');box.innerHTML='';let b=bk();[['✍ 正文','s',b.s],['🗂 設定','l',b.l]].forEach(([g,md,arr])=>{if(navF!=='all'&&navF!==md)return;let path=[];arr.forEach(x=>{let d=x.d||0;path=path.slice(0,d);path[d]=x.t||'未命名';let fullP=path.join(' › '),tgs=(x.ls||[]).join('·'),txt=(x.c||'')+(x.b||[]).map(k=>k.c||'').join('');if(q&&!(fullP+tgs+txt).toLowerCase().includes(q))return;let c=C('div');c.className='nc';c.innerHTML=`<div style="font-size:11.5px;color:var(--ac);font-weight:700">${g}${tgs?'・['+tgs+']':''}</div><div style="font-size:14px;font-weight:700">${fullP}</div><div style="font-size:12px;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${txt.slice(0,45)||'（空白）'}</div>`;c.onclick=()=>{$('nm').style.display='none';D.i=x.id;sw(md)};box.appendChild(c)})})}
+$('nb').onclick=()=>{$('nq').value='';rNav();$('nm').style.display='flex'};$('nx').onclick=()=>$('nm').style.display='none';$('nq').oninput=rNav;
+document.querySelectorAll('.nf').forEach(b=>b.onclick=()=>{navF=b.dataset.f;document.querySelectorAll('.nf').forEach(k=>k.className='nf'+(k===b?' pri':''));rNav()});
+let cTs=[],eO=null,pIdx=-1;function opM(tg,parentIdx=-1){eO=tg||null;pIdx=parentIdx;let isS=D.m==='s';cTs=tg?.ls?[...tg.ls]:[];$('mt').innerText=tg?'✏ 修改':'➕ 新增';$('mi').value=tg?tg.t:'';$('mTagBox').style.display=isS?'none':'block';$('mg2').innerHTML='';if(!isS)D.lT.forEach(t=>{let b=C('button');b.textContent=t;if(cTs.includes(t))b.className='sub';b.onclick=()=>{let i=cTs.indexOf(t);if(i>-1)cTs.splice(i,1);else cTs.push(t);b.className=cTs.includes(t)?'sub':''};$('mg2').appendChild(b)});$('md').style.display='flex'}
+$('ai').onclick=()=>opM(null,-1);$('bi').onclick=()=>{let t=prompt('貼上文字（=== 分隔，# 代表層級）：');if(!t)return;t.split('===').map(s=>s.trim()).filter(Boolean).forEach(blk=>{let lines=blk.split('\n'),hd=lines.shift().trim(),hm=hd.match(/^(#+)\s*(.*)$/),d=hm?Math.max(0,hm[1].length-1):0,tt=(hm?hm[2]:hd).trim()||'未命名',o={id:'i'+Date.now()+Math.random().toString(36).slice(2,5),d,t:tt,c:lines.join('\n').trim(),f:0,b:[],foot:''};if(D.m==='l')o.ls=[];ls().push(o);D.i=o.id});rTr();ld();sv();alert('✨ 完成！')};
+$('m0').onclick=()=>$('md').style.display='none';$('m1').onclick=()=>{let isS=D.m==='s',v=$('mi').value.trim();if(eO){if(!isS)eO.ls=[...cTs];if(v)eO.t=v}else{let a=ls(),id='i'+Date.now(),d=pIdx>=0?(a[pIdx].d||0)+1:0,o={id,d,t:v||(isS?'新章節':'新設定'),c:'',f:0,b:[],foot:''};if(!isS)o.ls=[...cTs];if(pIdx>=0){a[pIdx].f=0;let[,te]=subRange(a,pIdx);a.splice(te,0,o)}else a.push(o);D.i=id}$('md').style.display='none';rTr();ld();sv()};
+$('upB').onclick=()=>$('mn').scrollTo({top:0,behavior:'smooth'});$('dnB').onclick=()=>$('mn').scrollTo({top:$('mn').scrollHeight,behavior:'smooth'});
+$('zh').onclick=()=>document.body.classList.add('zen');$('zb').onclick=()=>document.body.classList.remove('zen');
+$('tb').onclick=()=>{$('thm').style.display='flex'};$('tx0').onclick=$('tx1').onclick=()=>$('thm').style.display='none';
+document.querySelectorAll('.tp').forEach(b=>b.onclick=()=>apTh(P[+b.dataset.k]));
+$('cbg').oninput=e=>apTh({...curTh,bg:e.target.value,sd:e.target.value,inp:parseInt(e.target.value.slice(1),16)<0x888888?'rgba(0,0,0,.35)':'rgba(255,255,255,.72)'});
+$('ccd').oninput=e=>apTh({...curTh,cd:e.target.value});$('ctx').oninput=e=>apTh({...curTh,tx:e.target.value});$('cac').oninput=e=>apTh({...curTh,ac:e.target.value});$('cgn').oninput=e=>apTh({...curTh,gn:e.target.value});
+$('actx').onclick=()=>$('actm').style.display='none';$('mvx').onclick=()=>$('mvm').style.display='none';
+$('tg').onclick=()=>tog(1);$('ov').onclick=()=>tog(0);$('ts').onclick=()=>sw('s');$('tl').onclick=()=>sw('l');
+$('bs').onchange=e=>{D.b=e.target.value;D.i=ls()[0]?.id;rTr();ld();sv()};
+$('ab').onclick=()=>{let n=prompt('新書書名：');if(n){let id='b'+Date.now();D.bs.push({id,n,s:[{id:'s'+Date.now(),d:0,t:'第一章',c:'',f:0,b:[],foot:''}],l:[{id:'l'+Date.now(),d:0,ls:['人'],t:'基礎設定',c:'',f:0,b:[],foot:''}]});D.b=id;rBk();sw('s')}};
+$('rb').onclick=()=>{let n=prompt('修改書名：',bk().n);if(n){bk().n=n;rBk();sv()}};
+$('db').onclick=()=>{if(D.bs.length>1&&confirm('刪除整本書？')){D.bs=D.bs.filter(x=>x.id!==D.b);D.b=D.bs[0].id;rBk();sw('s')}};
+$('ti').oninput=()=>{let x=ls().find(z=>z.id===D.i);if(x){x.t=$('ti').value;rTr();sv()}};
+const jumpTool=(f,p)=>{sv();try{localStorage.setItem(BR,JSON.stringify(p))}catch{}if(window.self!==window.top)window.parent.postMessage({syvPortal:f},'*');else location.href=f};
+$('ptb').onclick=()=>{$('ptm').style.display='flex'};$('ptx').onclick=()=>$('ptm').style.display='none';
+$('goReader').onclick=()=>jumpTool('reader.html',{from:'write',bookId:D.b,chapId:D.i,mode:D.m});
+$('goWiki').onclick=()=>jumpTool('wiki.html',{from:'write',book:bk()});
+$('goMap').onclick=()=>jumpTool('map.html',{from:'write',book:bk()});
+$('goStudio').onclick=()=>jumpTool('index.html',{from:'write'});
+const dl=(b,n)=>{let a=C('a');a.href=URL.createObjectURL(b);a.download=n;a.click()},esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const getExObj=()=>{let out=$('exAll').checked?JSON.parse(JSON.stringify(D)):{book:bk()};if($('exTh').checked)out.theme=JSON.parse(localStorage.getItem(TH)||'null');return out};
+$('exo').onclick=()=>{$('tbox').value=JSON.stringify(getExObj());$('exm').style.display='flex'};$('exx').onclick=()=>$('exm').style.display='none';
+$('cpCode').onclick=()=>{let s=JSON.stringify(getExObj());$('tbox').value=s;$('tbox').select();navigator.clipboard?.writeText(s);alert('📋 已複製！')};
+$('exDoc').onclick=()=>{let b=bk(),h=`<!DOCTYPE html><html><head><meta charset='utf-8'><title>${esc(b.n)}</title><style>body{font-family:sans-serif;line-height:1.9;max-width:680px;margin:0 auto;padding:16px}h1{color:#4a7c59}h2{color:#8c7355}p{white-space:pre-wrap;text-indent:2em}img{max-width:100%}</style></head><body><h1>📖 ${esc(b.n)}</h1>`;[['✍ 正文',b.s],['🗂 設定',b.l]].forEach(([t,a])=>{if(a?.length){h+=`<h2>${t}</h2>`;a.forEach(x=>{h+=`<h3>${esc(x.t)}</h3><p>${esc(x.c)}</p>`;if(x.foot)h+=`<img src="${x.foot}">`})}});dl(new Blob([h+'</body></html>'],{type:'text/html'}),b.n+'.html');$('exm').style.display='none'};
+$('exMd').onclick=()=>{let b=bk(),o=`# ${b.n}\n`;[['正文',b.s],['設定',b.l]].forEach(([t,a])=>{o+=`## ${t}\n`;a.forEach(x=>o+=`### ${x.t}\n${x.c||''}\n\n`)});dl(new Blob([o],{type:'text/markdown'}),b.n+'.md');$('exm').style.display='none'};
+$('exTxt').onclick=()=>{let b=bk(),o=`【${b.n}】\n`;[['正文',b.s],['設定',b.l]].forEach(([t,a])=>{o+=`\n◆ ${t}\n`;a.forEach(x=>o+=`【${x.t}】\n${x.c||''}\n`)});dl(new Blob([o],{type:'text/plain'}),b.n+'.txt');$('exm').style.display='none'};
+$('ex').onclick=()=>{dl(new Blob([JSON.stringify(getExObj())],{type:'application/json'}),bk().n+'.json');$('exm').style.display='none'};
+function smartMergeL(targetBook,items){items.forEach((it,i)=>{let ex=targetBook.l.find(x=>x.t===it.t);if(ex){ex.c=it.c;if(it.ls?.length)ex.ls=it.ls;if(it.foot)ex.foot=it.foot}else targetBook.l.push({id:'m'+Date.now()+i,d:0,ls:it.ls||[],t:it.t,c:it.c,f:0,b:[],foot:it.foot||''})})}
+function parseAny(raw,defT){raw=raw.trim();if(!raw)return;try{let o=JSON.parse(raw);if(o.theme)apTh(o.theme);if(o.book){let nb=o.book;nb.id='b'+Date.now();D.bs.push(nb);D.b=nb.id;rBk();sw('s');return alert('✅ 已匯入！')}if(o.bs){D=o;rBk();sw('s');return alert('✅ 書庫已還原！')}}catch{}let id='b'+Date.now();D.bs.push({id,n:defT||'匯入作品',s:[{id:'s'+Date.now(),d:0,t:defT||'第一章',c:raw,f:0,b:[],foot:''}],l:[]});D.b=id;rBk();sw('s');alert('✅ 已建新書！')}
+$('imCode').onclick=()=>{parseAny($('tbox').value,'貼上匯入');$('exm').style.display='none'};$('im').onclick=$('im2').onclick=()=>{$('if').value='';$('if').click()};
+$('if').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=v=>{parseAny(v.target.result,f.name.replace(/\.[^.]+$/,''));$('exm').style.display='none'};r.readAsText(f)};
+const br=JSON.parse(localStorage.getItem(BR)||'null');
+if(br){localStorage.removeItem(BR);if(br.from==='wiki'&&br.world){let tg=D.bs.find(b=>b.n===br.world)||bk();let items=(br.wikis||[]).map(w=>({t:w.name,ls:w.tags||[],c:(w.metas||[]).map(m=>`${m.k}：${m.v}`).join('\n')+'\n\n'+(w.blocks||[]).map(b=>`【${b.h}】\n${b.b||''}`).join('\n\n'),foot:w.imgs?.[0]?.url||''}));smartMergeL(tg,items);D.b=tg.id;D.m='l';sv()}else if(br.from==='map'&&br.pins){let tg=bk();let items=br.pins.map(p=>({t:p.n,ls:['地'],c:(p.f?`勢力：${p.f}\n`:'')+(p.r?`區域：${p.r}\n`:'')+(p.d||'')}));smartMergeL(tg,items);D.m='l';sv()}else if(br.bookId){D.b=br.bookId;if(br.chapId)D.i=br.chapId;if(br.mode)D.m=br.mode}}
+rBk();sw(D.m||'s');
+})();</script></body></html>

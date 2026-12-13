@@ -1,332 +1,141 @@
-﻿<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>Wiki</title>
-<style>
-  :root{--bg:#f5f0e6;--card:#fbf8f3;--border:#dcd2be;--text:#3d352e;--sub:#786c5e;--accent:#8c7355;--green:#4a7c59;--no:#dc2626;--inp:rgba(255,255,255,.72)}
-  *{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--text);margin:0;padding:12px;display:flex;justify-content:center;padding-bottom:60px}
-  .app{width:100%;max-width:520px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04);position:relative}
-  .top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;gap:6px}
-  .title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px}
-  .brand{font-size:11.5px;color:var(--sub);margin-top:2px}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--no);display:inline-block;flex-shrink:0}
-  .dot.ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
-  .bar{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;align-items:center;padding-bottom:2px}
-  .chip{padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:rgba(128,128,128,.12);color:var(--sub);font-size:12.5px;cursor:pointer;white-space:nowrap}
-  .chip.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
-  input,textarea,select{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--inp);font-size:13px;color:var(--text);margin-bottom:5px}
-  button.primary{padding:6px 10px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap;min-height:34px}
-  button.sec{padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap;min-height:34px}
-  label{font-size:11.5px;color:var(--sub);display:block;margin-bottom:2px;font-weight:700}
-  .view{display:none}.view.active{display:block}
-  .portal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
-  .portal-btn{background:rgba(128,128,128,.1);border:1px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer}
-  .world-box{border:1px solid var(--border);background:rgba(128,128,128,.05);border-radius:12px;padding:10px;margin-bottom:10px}
-  .wiki-card{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;background:var(--inp);padding:10px;margin-bottom:8px;cursor:pointer}
-  .thumb{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--border);flex-shrink:0;background:rgba(128,128,128,.15);display:flex;align-items:center;justify-content:center;font-weight:700}
-  .anchor-bar{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:10px;font-size:12px}
-  .anchor-item{white-space:nowrap;color:var(--sub);cursor:pointer;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(128,128,128,.08)}
-  .infobox{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px;font-size:12.5px}
-  .ib-header{background:var(--accent);color:#fff;font-weight:700;text-align:center;padding:7px;font-size:14px}
-  .ib-tabs{display:flex;background:rgba(128,128,128,.12);border-bottom:1px solid var(--border)}
-  .ib-tab{flex:1;text-align:center;padding:5px;font-size:11.5px;cursor:pointer}
-  .ib-tab.active{background:var(--card);font-weight:700;border-bottom:2px solid var(--green)}
-  .ib-img{width:100%;max-height:220px;object-fit:contain;background:rgba(128,128,128,.06);display:block;border-bottom:1px solid var(--border)}
-  .ib-sub{background:rgba(128,128,128,.18);text-align:center;font-weight:700;padding:4px;font-size:12px;border-bottom:1px solid var(--border)}
-  .ib-row{display:flex;border-bottom:1px solid var(--border)}
-  .ib-k{width:34%;background:rgba(128,128,128,.07);padding:5px 8px;font-weight:700;color:var(--sub)}.ib-v{width:66%;padding:5px 8px}
-  .moe-h2{border-left:4px solid var(--green);padding-left:8px;font-size:14.5px;font-weight:700;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-  .rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;padding:6px 0}
-  .rel-card{cursor:pointer;padding:4px;border-radius:8px}
-  .rel-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;margin:0 auto 4px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.15);font-weight:700;font-size:15px}
-  .acc-box{border:1px solid var(--border);border-radius:8px;margin-bottom:6px;overflow:hidden}
-  .acc-head{background:rgba(74,124,89,.16);padding:7px 10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;cursor:pointer}
-  .acc-body{padding:9px 10px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;display:none}
-  .spoiler-box{border:1px dashed #d97706;background:rgba(217,119,6,.12);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:12px}
-  .m-nav{border:1.5px solid var(--accent);border-radius:10px;overflow:hidden;margin-top:12px}
-  .m-nav-top{background:var(--accent);color:#fff;font-weight:700;padding:6px 10px;font-size:13px;display:flex;justify-content:space-between;cursor:pointer}
-  .m-nav-sec{background:rgba(128,128,128,.12);font-weight:700;text-align:center;padding:3px;font-size:12px}
-  .m-nav-row{display:flex;border-top:1px solid var(--border);font-size:12px}
-  .m-nav-sub{width:28%;background:rgba(128,128,128,.07);padding:5px;font-weight:700;color:var(--sub);display:flex;align-items:center;justify-content:center;text-align:center}
-  .m-nav-items{width:72%;padding:5px 8px;line-height:1.6}
-  .wiki-link{color:var(--green);font-weight:700;text-decoration:underline;cursor:pointer}
-  .float-nav{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:99}
-  .float-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;font-size:15px}
-  .block-box{border:1px solid var(--border);padding:8px;border-radius:8px;margin-bottom:6px;background:var(--inp)}
-  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:center;justify-content:center;padding:14px}
-  .modal-bg.open{display:flex}
-  .modal-box{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,.2)}
-</style>
-</head>
-<body>
-<div class="app">
-  <div class="top">
-    <div>
-      <div class="title">📖 <span>Wiki</span> <span class="dot" id="dot" title="離線安全狀態燈"></span></div>
-      <div class="brand">by syv mere</div>
-    </div>
-    <div style="display:flex;gap:4px">
-      <button class="primary" onclick="openPortal()" title="全站任意門">🚪</button>
-      <button class="sec" onclick="openThemeModal()" title="介面調色">🎨</button>
-      <button class="sec" onclick="randomWiki()" title="隨機探索">🎲</button>
-      <button class="sec" onclick="transferData()">⇄</button>
-      <button class="primary" onclick="openEdit(-1)">＋ 詞條</button>
-    </div>
-  </div>
-  <div class="bar" id="groupBar"></div>
-  <div id="listView" class="view active">
-    <div class="world-box" id="worldBanner"></div>
-    <div class="portal-grid" id="portalGrid"></div>
-    <input id="searchBox" placeholder="🔍 全站搜尋詞條、分類標籤、台詞或設定..." oninput="renderList()">
-    <div id="wikiList"></div>
-    <div id="worldNavboxHome"></div>
-  </div>
-  <div id="detailView" class="view">
-    <div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:4px">
-      <button class="sec" onclick="showView('list')">← 返回門戶</button>
-      <div style="display:flex;gap:4px">
-        <button class="sec" onclick="toggleAllFolds()">↕ 折疊</button>
-        <button class="sec" onclick="copyWiki()">📋 複製</button>
-        <button class="sec" id="detailEditBtn">✏️ 編輯</button>
-        <button class="sec" id="detailDelBtn">🗑️</button>
-      </div>
-    </div>
-    <div class="anchor-bar" id="anchorBar"></div>
-    <div id="detailContent"></div>
-  </div>
-  <div id="tagView" class="view">
-    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-      <button class="sec" onclick="showView('list')">← 返回門戶</button>
-      <button class="sec" id="editTagBtn">✏️ 編輯此分類介紹</button>
-    </div>
-    <div id="tagContent"></div>
-  </div>
-  <div id="editView" class="view">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <strong style="font-size:14px">✨ 編輯百科詞條</strong>
-      <div style="display:flex;gap:4px">
-        <button class="sec" onclick="resetToStd()">📋 基礎模板</button>
-        <button class="sec" onclick="showView('list')">取消</button>
-      </div>
-    </div>
-    <input type="hidden" id="editIdx" value="-1">
-    <div style="display:flex;gap:6px;align-items:flex-end">
-      <div style="flex:3"><label>詞條名稱（必填）</label><input id="wName" placeholder="輸入角色 / 地點 / 物品名稱..."></div>
-      <div style="flex:1"><label>主題色</label><input id="wColor" type="color" value="#4a7c59" style="height:34px;padding:2px"></div>
-    </div>
-    <label>所屬分類標籤（逗號分隔，如：主角團, 地點）</label>
-    <input id="wTags" placeholder="例如：主角團, 設定">
-    <label>立繪 / 形象圖（支援多版本切換）</label>
-    <div id="imgEditor"></div>
-    <button class="sec" style="width:100%;margin-bottom:8px;border-style:dashed" onclick="addImgSlot()">＋ 新增圖片分頁</button>
-    <label>基本資料表</label>
-    <div id="metaEditor"></div>
-    <div style="display:flex;gap:4px;margin-bottom:8px">
-      <button class="sec" style="flex:1" onclick="addMetaRow('row')">＋ 雙欄資料</button>
-      <button class="sec" style="flex:1" onclick="addMetaRow('sub')">＋ 分區小標題</button>
-    </div>
-    <label>自由內容積木（按需點選增加）</label>
-    <div id="blockEditor"></div>
-    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px">
-      <button class="sec" onclick="addBlock('text')">＋ 文字章節</button>
-      <button class="sec" onclick="addBlock('rel')">＋ 關係網</button>
-      <button class="sec" onclick="addBlock('radar')">＋ 能力圖</button>
-      <button class="sec" onclick="addBlock('quote')">＋ 台詞集</button>
-      <button class="sec" onclick="addBlock('acc')">＋ 折疊條</button>
-      <button class="sec" onclick="addBlock('spoiler')">＋ 劇透框</button>
-    </div>
-    <button class="primary" style="width:100%" onclick="saveWiki()">💾 儲存詞條（僅存本機）</button>
-  </div>
-  <div id="worldEditView" class="view">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <strong style="font-size:14px">🌍 編輯世界觀與導航表</strong>
-      <button class="sec" onclick="showView('list')">取消</button>
-    </div>
-    <label>世界觀總覽介紹</label>
-    <textarea id="weDesc" rows="3" placeholder="寫下這個世界觀的核心背景..."></textarea>
-    <label>快捷分類入口（逗號分隔）</label>
-    <input id="wePortals" placeholder="例如：全部詞條, 人物, 設定">
-    <label>底部導航表分組</label>
-    <div id="navSecEditor"></div>
-    <button class="sec" style="width:100%;margin-bottom:10px;border-style:dashed" onclick="addNavSec()">＋ 新增導航表分組</button>
-    <button class="primary" style="width:100%" onclick="saveWorld()">💾 儲存世界觀設定</button>
-  </div>
-</div>
+﻿<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Wiki</title><style>
+:root{--bg:#f5f0e6;--card:#fbf8f3;--border:#dcd2be;--text:#3d352e;--sub:#786c5e;--accent:#8c7355;--green:#4a7c59;--no:#dc2626;--inp:rgba(255,255,255,.72)}
+*{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);margin:0;padding:12px;display:flex;justify-content:center;padding-bottom:60px}
+.app{width:100%;max-width:520px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;gap:6px}
+.title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px}.brand{font-size:11.5px;color:var(--sub)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--no)}.dot.ok{background:#22c55e}
+.bar{display:flex;gap:6px;margin-bottom:8px;overflow-x:auto;align-items:center}
+.chip{padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:rgba(128,128,128,.12);color:var(--sub);font-size:12.5px;cursor:pointer;white-space:nowrap}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+input,textarea,select{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--inp);font-size:13px;color:var(--text);margin-bottom:5px}
+button.primary{padding:6px 10px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;font-size:12px;min-height:34px}
+button.sec{padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font-size:12px;cursor:pointer;min-height:34px}
+label{font-size:11.5px;color:var(--sub);display:block;margin-bottom:2px;font-weight:700}
+.view{display:none}.view.active{display:block}.portal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.portal-btn{background:rgba(128,128,128,.1);border:1px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;font-weight:700;cursor:pointer}
+.world-box,.block-box{border:1px solid var(--border);background:rgba(128,128,128,.05);border-radius:12px;padding:10px;margin-bottom:8px}
+.wiki-card{display:flex;gap:10px;align-items:center;border:1px solid var(--border);border-left:5px solid var(--accent);border-radius:12px;background:var(--inp);padding:10px;margin-bottom:8px;cursor:pointer}
+.thumb{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700}
+.anchor-bar{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:10px;font-size:12px}
+.anchor-item{white-space:nowrap;color:var(--sub);cursor:pointer;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(128,128,128,.08)}
+.infobox{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px;font-size:12.5px}
+.ib-header{background:var(--accent);color:#fff;font-weight:700;text-align:center;padding:7px;font-size:14px}.ib-tabs{display:flex;background:rgba(128,128,128,.12);border-bottom:1px solid var(--border)}
+.ib-tab{flex:1;text-align:center;padding:5px;font-size:11.5px;cursor:pointer}.ib-tab.active{background:var(--card);font-weight:700;border-bottom:2px solid var(--green)}
+.ib-img{width:100%;max-height:220px;object-fit:contain;display:block;border-bottom:1px solid var(--border)}.ib-sub{background:rgba(128,128,128,.18);text-align:center;font-weight:700;padding:4px;font-size:12px}
+.ib-row{display:flex;border-bottom:1px solid var(--border)}.ib-k{width:34%;background:rgba(128,128,128,.07);padding:5px 8px;font-weight:700;color:var(--sub)}.ib-v{width:66%;padding:5px 8px}
+.moe-h2{border-left:4px solid var(--green);padding-left:8px;font-size:14.5px;font-weight:700;margin:12px 0 6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.rel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;padding:6px 0}.rel-card{cursor:pointer}.rel-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;margin:0 auto 4px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700}
+.acc-box{border:1px solid var(--border);border-radius:8px;margin-bottom:6px;overflow:hidden}.acc-head{background:rgba(74,124,89,.16);padding:7px 10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;cursor:pointer}.acc-body{padding:9px 10px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;display:none}
+.spoiler-box{border:1px dashed #d97706;background:rgba(217,119,6,.12);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:12px}
+.m-nav{border:1.5px solid var(--accent);border-radius:10px;overflow:hidden;margin-top:12px}.m-nav-top{background:var(--accent);color:#fff;font-weight:700;padding:6px 10px;font-size:13px;display:flex;justify-content:space-between;cursor:pointer}
+.m-nav-sec{background:rgba(128,128,128,.12);font-weight:700;text-align:center;padding:3px;font-size:12px}.m-nav-row{display:flex;border-top:1px solid var(--border);font-size:12px}.m-nav-sub{width:28%;background:rgba(128,128,128,.07);padding:5px;font-weight:700;color:var(--sub);display:flex;align-items:center;justify-content:center}.m-nav-items{width:72%;padding:5px 8px;line-height:1.6}
+.wiki-link{color:var(--green);font-weight:700;text-decoration:underline;cursor:pointer}.float-nav{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:99}.float-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-weight:700}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:center;justify-content:center;padding:14px}.modal-bg.open{display:flex}.modal-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
+</style></head><body>
+<div class="app"><div class="top"><div><div class="title">📖 <span>Wiki</span> <span class="dot" id="dot"></span></div><div class="brand">by syv mere</div></div><div style="display:flex;gap:4px"><button class="primary" onclick="openPortal()">🚪</button><button class="sec" onclick="openThemeModal()">🎨</button><button class="sec" onclick="randomWiki()">🎲</button><button class="sec" onclick="transferData()">⇄</button><button class="primary" onclick="openEdit(-1)">＋ 詞條</button></div></div>
+<div class="bar" id="groupBar"></div>
+<div id="listView" class="view active"><div class="world-box" id="worldBanner"></div><div class="portal-grid" id="portalGrid"></div><input id="searchBox" placeholder="🔍 搜尋詞條、分類或設定..." oninput="renderList()"><div id="wikiList"></div><div id="worldNavboxHome"></div></div>
+<div id="detailView" class="view"><div style="display:flex;justify-content:space-between;margin-bottom:6px;gap:4px"><button class="sec" onclick="showView('list')">← 返回</button><div style="display:flex;gap:4px"><button class="sec" onclick="toggleAllFolds()">↕</button><button class="sec" onclick="copyWiki()">📋</button><button class="sec" id="detailEditBtn">✏</button><button class="sec" id="detailDelBtn">🗑</button></div></div><div class="anchor-bar" id="anchorBar"></div><div id="detailContent"></div></div>
+<div id="tagView" class="view"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><button class="sec" onclick="showView('list')">← 返回</button><button class="sec" id="editTagBtn">✏ 編輯介紹</button></div><div id="tagContent"></div></div>
+<div id="editView" class="view"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>✨ 編輯詞條</strong><div style="display:flex;gap:4px"><button class="sec" onclick="resetToStd()">📋 模板</button><button class="sec" onclick="showView('list')">取消</button></div></div><input type="hidden" id="editIdx" value="-1"><div style="display:flex;gap:6px;align-items:flex-end"><div style="flex:3"><label>詞條名稱</label><input id="wName" placeholder="角色 / 地點 / 物品..."></div><div style="flex:1"><label>主題色</label><input id="wColor" type="color" value="#4a7c59" style="height:34px;padding:2px"></div></div><label>分類標籤（逗號分隔）</label><input id="wTags" placeholder="主角團, 設定"><label>立繪 / 形象圖</label><div id="imgEditor"></div><button class="sec" style="width:100%;margin-bottom:8px;border-style:dashed" onclick="addImgSlot()">＋ 新增圖片</button><label>基本資料表</label><div id="metaEditor"></div><div style="display:flex;gap:4px;margin-bottom:8px"><button class="sec" style="flex:1" onclick="addMetaRow('row')">＋ 雙欄</button><button class="sec" style="flex:1" onclick="addMetaRow('sub')">＋ 小標題</button></div><label>自由積木</label><div id="blockEditor"></div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px"><button class="sec" onclick="addBlock('text')">＋ 文字</button><button class="sec" onclick="addBlock('rel')">＋ 關係網</button><button class="sec" onclick="addBlock('radar')">＋ 能力圖</button><button class="sec" onclick="addBlock('quote')">＋ 台詞</button><button class="sec" onclick="addBlock('acc')">＋ 折疊</button><button class="sec" onclick="addBlock('spoiler')">＋ 劇透</button></div><button class="primary" style="width:100%" onclick="saveWiki()">💾 儲存詞條</button></div>
+<div id="worldEditView" class="view"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🌍 編輯世界觀</strong><button class="sec" onclick="showView('list')">取消</button></div><label>世界觀介紹</label><textarea id="weDesc" rows="3"></textarea><label>快捷分類入口</label><input id="wePortals" placeholder="全部詞條, 人物, 設定"><label>底部導航表</label><div id="navSecEditor"></div><button class="sec" style="width:100%;margin-bottom:10px;border-style:dashed" onclick="addNavSec()">＋ 新增分組</button><button class="primary" style="width:100%" onclick="saveWorld()">💾 儲存世界觀</button></div></div>
 <div class="float-nav"><button class="float-btn" onclick="scrollPage(0)">↑</button><button class="float-btn" onclick="scrollPage(1)">↓</button></div>
-<div id="themeModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🎨 全站同步調色盤</strong><button class="sec" onclick="document.getElementById('themeModal').classList.remove('open')">✕</button></div>
-    <p style="font-size:11.5px;color:var(--sub);margin:0 0 8px">調整後全工作室（Studio、Map、Write、Reader、Wiki）自動同步統一色系！</p>
-    <div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap">
-      <button class="sec" onclick="setPresetTheme('cream')">📜 經典米杏</button>
-      <button class="sec" onclick="setPresetTheme('dark')">🌙 深夜護眼</button>
-      <button class="sec" onclick="setPresetTheme('mint')">🌿 薄荷青瓷</button>
-      <button class="sec" onclick="setPresetTheme('sakura')">🌸 櫻花絳紫</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-      <div><label>網頁大背景</label><input type="color" id="tBg" onchange="applyCustomTheme()"></div>
-      <div><label>卡片主底色</label><input type="color" id="tCard" onchange="applyCustomTheme()"></div>
-      <div><label>主要文字色</label><input type="color" id="tText" onchange="applyCustomTheme()"></div>
-      <div><label>標籤強調色</label><input type="color" id="tAccent" onchange="applyCustomTheme()"></div>
-      <div><label>主綠點綴色</label><input type="color" id="tGreen" onchange="applyCustomTheme()"></div>
-    </div>
-    <button class="primary" style="width:100%" onclick="document.getElementById('themeModal').classList.remove('open')">完成調色</button>
-  </div>
-</div>
-<div id="portalModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🚪 全站任意門（即時同步＋造訪）</strong><button class="sec" onclick="document.getElementById('portalModal').classList.remove('open')">✕</button></div>
-    <p style="font-size:12px;color:var(--sub);margin:0 0 10px">免複製貼上！直接把目前世界觀《<b id="ptWorldName"></b>》同步並瞬移：</p>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <button class="primary" style="text-align:left" onclick="portalTo('write.html','wiki')">🖋️ 同步此世界詞條至 Write 設定集並造訪</button>
-      <button class="sec" style="text-align:left" onclick="portalTo('map.html','wiki')">🗺️ 推送此世界詞條至 Map 地圖插旗並造訪</button>
-      <button class="sec" style="text-align:left" onclick="portalTo('reader.html','wiki')">📕 前往 Reader 輕小說電子書閱讀器</button>
-      <button class="sec" style="text-align:left" onclick="portalTo('index.html','wiki')">🧰 返回 Studio 中控台</button>
-    </div>
-  </div>
-</div>
-<div id="transModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>⇄ 萬能資料轉接中心</strong><button class="sec" onclick="document.getElementById('transModal').classList.remove('open')">✕</button></div>
-    <div style="display:flex;gap:8px;font-size:12px;margin-bottom:6px;flex-wrap:wrap">
-      <label style="display:inline-flex;align-items:center;gap:3px"><input type="checkbox" id="exAll" checked style="width:auto;margin:0"> 匯出全部世界</label>
-      <label style="display:inline-flex;align-items:center;gap:3px"><input type="checkbox" id="exTh" checked style="width:auto;margin:0"> 附帶全站配色</label>
-    </div>
-    <textarea id="transBox" rows="3" placeholder="點產生代碼可複製；或貼入 Studio 封包 / Write 書庫 / Map / MD / TXT..."></textarea>
-    <div style="display:flex;gap:4px;margin-bottom:6px">
-      <button class="sec" style="flex:1" onclick="genTransCode()">📋 產生並複製代碼</button>
-      <button class="primary" style="flex:1" onclick="importTransCode()">📥 智慧匯入代碼</button>
-    </div>
-    <div style="display:flex;gap:4px;border-top:1px dashed var(--border);padding-top:8px;flex-wrap:wrap">
-      <button class="sec" style="flex:1" onclick="downloadJson()">💾 .json</button>
-      <button class="sec" style="flex:1" onclick="downloadMd()">📝 .md</button>
-      <button class="sec" style="flex:1" onclick="downloadTxt()">📄 .txt</button>
-      <label class="sec" style="flex:1;text-align:center;margin:0;cursor:pointer;padding:6px">📂 讀取任何檔<input type="file" accept=".json,.txt,.md,.html,.htm" style="display:none" onchange="uploadJson(event)"></label>
-    </div>
-  </div>
-</div>
+<div id="themeModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🎨 全站調色盤</strong><button class="sec" onclick="document.getElementById('themeModal').classList.remove('open')">✕</button></div><div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap"><button class="sec" onclick="setPresetTheme(0)">📜 米杏</button><button class="sec" onclick="setPresetTheme(1)">🌙 深夜</button><button class="sec" onclick="setPresetTheme(2)">🌿 青瓷</button><button class="sec" onclick="setPresetTheme(3)">🌸 絳紫</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><div><label>大背景</label><input type="color" id="tBg" onchange="applyCustomTheme()"></div><div><label>卡片底</label><input type="color" id="tCard" onchange="applyCustomTheme()"></div><div><label>文字色</label><input type="color" id="tText" onchange="applyCustomTheme()"></div><div><label>強調色</label><input type="color" id="tAccent" onchange="applyCustomTheme()"></div><div><label>點綴色</label><input type="color" id="tGreen" onchange="applyCustomTheme()"></div></div><button class="primary" style="width:100%" onclick="document.getElementById('themeModal').classList.remove('open')">完成</button></div></div>
+<div id="portalModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>🚪 全站任意門（智慧同步＋瞬移）</strong><button class="sec" onclick="document.getElementById('portalModal').classList.remove('open')">✕</button></div><p style="font-size:12px;color:var(--sub);margin:0 0 10px">將《<b id="ptWorldName"></b>》同步並瞬移：</p><div style="display:flex;flex-direction:column;gap:8px"><button class="primary" style="text-align:left" onclick="portalTo('write.html','wiki')">🖋 同步詞條至 Write 設定集並造訪</button><button class="sec" style="text-align:left" onclick="portalTo('map.html','wiki')">🗺 推送詞條至 Map 地圖插旗並造訪</button><button class="sec" style="text-align:left" onclick="portalTo('reader.html','wiki')">📕 前往 Reader 閱讀器</button><button class="sec" style="text-align:left" onclick="portalTo('index.html','wiki')">🧰 返回 Studio 中控台</button></div></div></div>
+<div id="transModal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>⇄ 萬能轉接中心</strong><button class="sec" onclick="document.getElementById('transModal').classList.remove('open')">✕</button></div><div style="display:flex;gap:8px;font-size:12px;margin-bottom:6px"><label><input type="checkbox" id="exAll" checked style="width:auto"> 全部世界</label><label><input type="checkbox" id="exTh" checked style="width:auto"> 附帶配色</label></div><textarea id="transBox" rows="3" placeholder="貼入代碼 / JSON / MD / TXT..."></textarea><div style="display:flex;gap:4px;margin-bottom:6px"><button class="sec" style="flex:1" onclick="genTransCode()">📋 複製代碼</button><button class="primary" style="flex:1" onclick="importTransCode()">📥 智慧匯入</button></div><div style="display:flex;gap:4px;border-top:1px dashed var(--border);padding-top:8px"><button class="sec" style="flex:1" onclick="downloadJson()">💾 .json</button><button class="sec" style="flex:1" onclick="downloadMd()">📝 .md</button><button class="sec" style="flex:1" onclick="downloadTxt()">📄 .txt</button><label class="sec" style="flex:1;text-align:center;margin:0;cursor:pointer">📂 讀檔<input type="file" accept=".json,.txt,.md,.html" style="display:none" onchange="uploadJson(event)"></label></div></div></div>
 <script>
-const KEY='syvmere_omni_wiki_v1',TH_KEY='studio_theme_sync_v1',BR_KEY='studio_bridge_v1';
-const TH_PRESETS={
-  cream:{bg:'#f5f0e6',card:'#fbf8f3',border:'#dcd2be',text:'#3d352e',sub:'#786c5e',accent:'#8c7355',green:'#4a7c59',inp:'rgba(255,255,255,.72)'},
-  dark:{bg:'#18181b',card:'#242429',border:'#3f3f46',text:'#f4f4f5',sub:'#a1a1aa',accent:'#b08968',green:'#52b788',inp:'rgba(0,0,0,.35)'},
-  mint:{bg:'#eef4f0',card:'#f8fbf9',border:'#c7dfd1',text:'#2c3e35',sub:'#5c7a6b',accent:'#5a8270',green:'#3b7a57',inp:'rgba(255,255,255,.75)'},
-  sakura:{bg:'#f6eef2',card:'#fcf8fa',border:'#dfc9d3',text:'#422d37',sub:'#7d5a6a',accent:'#9e6b82',green:'#7a4960',inp:'rgba(255,255,255,.75)'}
-};
-let data=JSON.parse(localStorage.getItem(KEY)||'null')||{
-  groups:['我的世界觀'],curGroup:'我的世界觀',
-  worlds:{'我的世界觀':{desc:'這裡是世界觀總覽！點右上角「✏️ 編輯世界」可寫下故事背景與分類入口。',portals:'全部詞條, 人物, 設定',navSections:[{title:'登場人物',sub:'',items:'主角範例'}]}},
-  wikis:{'我的世界觀':[{name:'主角範例',color:'#4a7c59',tags:['人物'],imgs:[],metas:[{t:'row',k:'身分',v:'冒險者'},{t:'row',k:'性格',v:'開朗、好奇'}],blocks:[{type:'text',h:'角色簡介',b:'點右上角「＋ 詞條」就能建立更多角色、地點或物品！文章中只要提到其他詞條名稱都會自動變超連結。'}]}]},
-  tagDescs:{'人物':'故事中登場的角色總覽。'}
-};
+const KEY='syvmere_omni_wiki_v1',TH_KEY='studio_theme_sync_v1',BR_KEY='studio_bridge_v1',P=[
+{bg:'#f5f0e6',card:'#fbf8f3',border:'#dcd2be',text:'#3d352e',sub:'#786c5e',accent:'#8c7355',green:'#4a7c59',inp:'rgba(255,255,255,.72)'},
+{bg:'#18181b',card:'#242429',border:'#3f3f46',text:'#f4f4f5',sub:'#a1a1aa',accent:'#b08968',green:'#52b788',inp:'rgba(0,0,0,.35)'},
+{bg:'#eef4f0',card:'#f8fbf9',border:'#c7dfd1',text:'#2c3e35',sub:'#5c7a6b',accent:'#5a8270',green:'#3b7a57',inp:'rgba(255,255,255,.75)'},
+{bg:'#f6eef2',card:'#fcf8fa',border:'#dfc9d3',text:'#422d37',sub:'#7d5a6a',accent:'#9e6b82',green:'#7a4960',inp:'rgba(255,255,255,.75)'}];
+let data=JSON.parse(localStorage.getItem(KEY)||'null')||{groups:['我的世界觀'],curGroup:'我的世界觀',worlds:{'我的世界觀':{desc:'點右上角「✏ 編輯世界」可寫下背景與分類入口。',portals:'全部詞條, 人物, 設定',navSections:[{title:'登場人物',sub:'',items:'主角範例'}]}},wikis:{'我的世界觀':[{name:'主角範例',color:'#4a7c59',tags:['人物'],imgs:[],metas:[{t:'row',k:'身分',v:'冒險者'}],blocks:[{type:'text',h:'角色簡介',b:'點右上角「＋ 詞條」建立更多角色或地點！'}]}]},tagDescs:{'人物':'登場角色總覽。'}};
 let curIdx=-1,curFilterTag='全部詞條',allFolded=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch{}};
-function showView(v){['list','detail','tag','edit','worldEdit'].forEach(x=>document.getElementById(x+'View').classList.toggle('active',x===v));scrollPage(0);}
-function findGlobalWiki(name){for(const g of data.groups){const idx=(data.wikis[g]||[]).findIndex(w=>w.name===name);if(idx>=0)return{group:g,idx,wiki:data.wikis[g][idx]};}return null;}
-function jumpToName(name){const f=findGlobalWiki(name);if(f){data.curGroup=f.group;renderGroups();openDetail(f.idx);}else openTagPage(name);}
-function linkify(text){let html=(text||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');const names=new Set();data.groups.forEach(g=>(data.wikis[g]||[]).forEach(w=>{if(w.name.length>=2)names.add(w.name);}));Object.keys(data.tagDescs||{}).forEach(t=>{if(t.length>=2)names.add(t);});const curName=(curIdx>=0&&data.wikis[data.curGroup]?.[curIdx])?data.wikis[data.curGroup][curIdx].name:'';[...names].sort((a,b)=>b.length-a.length).forEach(n=>{if(n!==curName)html=html.split(n).join(`<span class="wiki-link" onclick="jumpToName('${n}')">${n}</span>`);});return html;}
-function renderGroups(){document.getElementById('groupBar').innerHTML=data.groups.map(g=>`<div class="chip ${g===data.curGroup?'active':''}" onclick="setGroup('${g}')" ondblclick="delGroup('${g}')">${g}</div>`).join('')+`<button class="sec" onclick="addGroup()">＋ 新世界</button>`;}
-function setGroup(g){data.curGroup=g;curFilterTag='全部詞條';save();renderGroups();showView('list');renderList();}
-function addGroup(){const n=(prompt('輸入新的世界觀名稱：')||'').trim();if(!n)return;if(!data.groups.includes(n)){data.groups.push(n);data.worlds[n]={desc:'點擊編輯世界觀介紹...',portals:'全部詞條, 人物, 設定',navSections:[]};data.wikis[n]=[];}setGroup(n);}
-function delGroup(g){if(data.groups.length<=1)return alert('至少需保留一個世界觀！');if(confirm(`確定刪除世界觀「${g}」？`)){data.groups=data.groups.filter(x=>x!==g);delete data.worlds[g];delete data.wikis[g];setGroup(data.groups[0]);}}
-function buildNavboxHTML(worldName){const secs=(data.worlds[worldName]?.navSections)||[];if(!secs.length)return'';const rows=secs.map(s=>{const links=(s.items||'').split(/[,，、・\s]+/).filter(Boolean).map(n=>`<span class="wiki-link" style="text-decoration:none" onclick="jumpToName('${n}')">${n}</span>`).join(' ・ ');return`<div class="m-nav-sec">${s.title||'分組'}</div>`+(s.sub?`<div class="m-nav-row"><div class="m-nav-sub">${s.sub}</div><div class="m-nav-items">${links||'（空）'}</div></div>`:`<div class="m-nav-row"><div class="m-nav-items" style="width:100%;text-align:center">${links||'（空）'}</div></div>`);}).join('');return`<div class="m-nav"><div class="m-nav-top" onclick="const b=this.nextElementSibling;const c=b.style.display==='none';b.style.display=c?'block':'none';this.lastElementChild.textContent=c?'[折疊]':'[展開]'"><span>${worldName}</span><span style="font-size:11px;font-weight:normal">[折疊]</span></div><div>${rows}</div></div>`;}
-function renderList(){
-  const wObj=data.worlds[data.curGroup]||{desc:'',portals:'全部詞條',navSections:[]};
-  document.getElementById('worldBanner').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong style="color:var(--accent);font-size:14px">🌍 ${data.curGroup}・世界觀總覽</strong><button class="sec" onclick="openWorldEdit()">✏️ 編輯世界</button></div><div style="font-size:12.5px;line-height:1.6;white-space:pre-wrap">${linkify(wObj.desc||'尚無世界觀介紹')}</div>`;
-  const portals=(wObj.portals||'全部詞條').split(/[,，、]+/).map(x=>x.trim()).filter(Boolean);
-  document.getElementById('portalGrid').innerHTML=portals.map(p=>`<div class="portal-btn" style="${curFilterTag===p?'background:var(--accent);color:#fff':''}" onclick="curFilterTag='${p}';renderList()">${p}</div>`).join('');
-  const q=document.getElementById('searchBox').value.trim().toLowerCase(),list=data.wikis[data.curGroup]||[];
-  const filtered=list.map((w,i)=>({...w,idx:i})).filter(w=>(curFilterTag==='全部詞條'||(w.tags||[]).includes(curFilterTag))&&(!q||JSON.stringify(w).toLowerCase().includes(q)));
-  document.getElementById('wikiList').innerHTML=filtered.length?filtered.map(w=>{
-    const av=(w.imgs&&w.imgs[0]?.url)?`<img src="${w.imgs[0].url}" class="thumb">`:`<div class="thumb">${w.name[0]}</div>`;
-    const sub=(w.metas||[]).filter(m=>m.t==='row').slice(0,2).map(m=>`${m.k}:${m.v}`).join(' ｜ ')||(w.tags||[]).map(t=>'#'+t).join(' ');
-    return`<div class="wiki-card" style="border-left-color:${w.color||'#8c7355'}" onclick="openDetail(${w.idx})">${av}<div style="flex:1;min-width:0"><strong style="font-size:14.5px">${w.name}</strong><div style="font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub||'點擊查看詞條'}</div></div></div>`;
-  }).join(''):`<div style="text-align:center;color:var(--sub);font-size:12px;padding:14px">此分類尚無詞條（點右上角「＋ 詞條」建立）</div>`;
-  document.getElementById('worldNavboxHome').innerHTML=buildNavboxHTML(data.curGroup);
-}
-function buildRadarSVG(items,color){
-  if(!items||items.length<3)return'';
-  const n=items.length,cx=85,cy=80,r=52;
-  const pts=s=>items.map((_,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2;return`${cx+r*s*Math.cos(a)},${cy+r*s*Math.sin(a)}`;}).join(' ');
-  const dataPts=items.map((it,i)=>{const val=Math.min(100,Math.max(0,parseInt(it.v)||0))/100,a=(Math.PI*2*i/n)-Math.PI/2;return`${cx+r*val*Math.cos(a)},${cy+r*val*Math.sin(a)}`;}).join(' ');
-  const labels=items.map((it,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2,lx=cx+(r+16)*Math.cos(a),ly=cy+(r+14)*Math.sin(a);return`<text x="${lx}" y="${ly}" font-size="10" fill="currentColor" text-anchor="middle" dominant-baseline="middle">${it.k}</text>`;}).join('');
-  const grade=v=>v>=90?'S':v>=80?'A':v>=70?'B':v>=60?'C':'D';
-  const table=items.map(it=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:3px 6px;font-size:12px"><span>${it.k}</span><strong>${grade(it.v)} (${it.v})</strong></div>`).join('');
-  return`<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:6px"><svg width="170" height="160" style="flex-shrink:0"><polygon points="${pts(1)}" fill="rgba(128,128,128,.08)" stroke="#cbbba0"/><polygon points="${pts(.66)}" fill="none" stroke="#dcd2be"/><polygon points="${pts(.33)}" fill="none" stroke="#dcd2be"/><polygon points="${dataPts}" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="2"/>${labels}</svg><div style="flex:1">${table}</div></div>`;
-}
-function openDetail(i){
-  curIdx=i;allFolded=false;const w=data.wikis[data.curGroup][i],c=w.color||'#4a7c59';
-  document.getElementById('detailEditBtn').onclick=()=>openEdit(i);
-  document.getElementById('detailDelBtn').onclick=()=>{if(confirm('確定刪除此詞條？')){data.wikis[data.curGroup].splice(i,1);save();showView('list');renderList();}};
-  const imgs=(w.imgs||[]).filter(x=>x.url);
-  let imgBox=imgs.length?`${imgs.length>1?`<div class="ib-tabs">${imgs.map((im,idx)=>`<div class="ib-tab ${idx===0?'active':''}" onclick="switchIbImg(this,'${im.url}')">${im.label||'形象'+(idx+1)}</div>`).join('')}</div>`:''}<img id="ibMainImg" src="${imgs[0].url}" class="ib-img">`:'';
-  const metaRows=(w.metas||[]).map(m=>m.t==='sub'?`<div class="ib-sub">${m.k}</div>`:`<div class="ib-row"><div class="ib-k">${m.k}</div><div class="ib-v">${linkify(m.v)}</div></div>`).join('');
-  const infobox=`<div class="infobox"><div class="ib-header" style="background:${c}">${w.name}</div>${imgBox}${metaRows}</div>`;
-  const blocks=w.blocks||[];
-  document.getElementById('anchorBar').innerHTML=blocks.map((b,idx)=>`<div class="anchor-item" onclick="document.getElementById('blk_${idx}').scrollIntoView({behavior:'smooth'})">${b.h}</div>`).join('');
-  const blocksHtml=blocks.map((b,idx)=>{
-    let inner='';
-    if(b.type==='rel')inner=`<div class="rel-grid">${(b.items||[]).map(r=>{const f=findGlobalWiki(r.name),avUrl=f?.wiki?.imgs?.[0]?.url,avHtml=avUrl?`<img src="${avUrl}" class="rel-avatar">`:`<div class="rel-avatar">${(r.name||'?')[0]}</div>`;return`<div class="rel-card" onclick="jumpToName('${r.name}')">${avHtml}<div style="font-size:12px;color:var(--green);font-weight:700">${r.name}</div><div style="font-size:11px;color:var(--sub)">${r.rel}</div></div>`;}).join('')}</div>`;
-    else if(b.type==='radar')inner=buildRadarSVG(b.items,c);
-    else if(b.type==='quote')inner=(b.items||[]).map((q,qi)=>`<div style="padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px">${qi+1}. ${linkify(q)}</div>`).join('');
-    else if(b.type==='acc')return`<div class="acc-box" id="blk_${idx}"><div class="acc-head" onclick="const bd=this.nextElementSibling;const op=bd.style.display==='block';bd.style.display=op?'none':'block';this.lastElementChild.textContent=op?'∨':'∧'"><span>${b.h}</span><span>∨</span></div><div class="acc-body">${linkify(b.b)}</div></div>`;
-    else if(b.type==='spoiler')return`<div class="spoiler-box" id="blk_${idx}"><div style="display:flex;justify-content:space-between;font-weight:700;color:#d97706;cursor:pointer" onclick="const bd=this.nextElementSibling;bd.style.display=bd.style.display==='block'?'none':'block'"><span>⚠️ ${b.h}（含有劇透）</span><span>[展開]</span></div><div style="display:none;margin-top:6px;white-space:pre-wrap">${linkify(b.b)}</div></div>`;
-    else inner=`<div style="font-size:13px;line-height:1.65;white-space:pre-wrap">${linkify(b.b)}</div>`;
-    return`<div id="blk_${idx}"><div class="moe-h2" style="border-left-color:${c}" onclick="const bd=this.nextElementSibling;const hid=bd.style.display==='none';bd.style.display=hid?'block':'none';this.lastElementChild.textContent=hid?'∨':'›'"><span>${b.h}</span><span style="font-size:12px;color:var(--sub)">∨</span></div><div class="blk-body">${inner}</div></div>`;
-  }).join('');
-  const tagsHtml=(w.tags||[]).length?`<div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;display:flex;flex-wrap:wrap;gap:5px;align-items:center"><span style="color:var(--sub)">🏷️ 分類：</span>${w.tags.map(t=>`<span class="chip" style="padding:2px 9px;font-size:11.5px;color:var(--green)" onclick="openTagPage('${t}')">${t}</span>`).join('')}</div>`:'';
-  document.getElementById('detailContent').innerHTML=`${infobox}${blocksHtml}${tagsHtml}${buildNavboxHTML(data.curGroup)}`;
-  showView('detail');
-}
-function switchIbImg(tab,url){tab.parentElement.querySelectorAll('.ib-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');document.getElementById('ibMainImg').src=url;}
-function toggleAllFolds(){allFolded=!allFolded;document.querySelectorAll('.blk-body').forEach(b=>b.style.display=allFolded?'none':'block');}
-function openTagPage(tagName){
-  const desc=(data.tagDescs||{})[tagName]||'尚無此分類的專屬介紹，點右上角即可撰寫！';
-  document.getElementById('editTagBtn').onclick=()=>{const nv=prompt(`編輯【${tagName}】的介紹：`,(data.tagDescs||{})[tagName]||'');if(nv!==null){if(!data.tagDescs)data.tagDescs={};data.tagDescs[tagName]=nv.trim();save();openTagPage(tagName);}};
-  const matched=[];data.groups.forEach(g=>(data.wikis[g]||[]).forEach((w,idx)=>{if((w.tags||[]).includes(tagName)||JSON.stringify(w).includes(tagName))matched.push({g,idx,w});}));
-  const cards=matched.length?matched.map(m=>`<div class="wiki-card" style="border-left-color:${m.w.color||'#4a7c59'}" onclick="data.curGroup='${m.g}';renderGroups();openDetail(${m.idx})"><div style="flex:1"><strong>${m.w.name}</strong> <span style="font-size:11px;color:var(--sub)">(${m.g})</span></div></div>`).join(''):'<div style="color:var(--sub);font-size:12px">尚無關聯詞條</div>';
-  document.getElementById('tagContent').innerHTML=`<div class="moe-h2"><span>🏷️ 分類百科：${tagName}</span></div><div class="world-box" style="font-size:13px;line-height:1.6">${linkify(desc)}</div><div class="moe-h2"><span>關聯詞條（${matched.length}）</span></div>${cards}`;
-  showView('tag');
-}
-function addImgSlot(label='',url=''){const d=document.createElement('div');d.className='block-box';d.innerHTML=`<div style="display:flex;gap:4px;align-items:center"><input class="il" placeholder="形象名稱(如:日常)" value="${label}" style="flex:1;margin:0"><input type="file" accept="image/*" style="flex:2;margin:0;padding:4px;font-size:11px" onchange="compressSlotImg(event,this)"><button class="sec" onclick="this.parentElement.parentElement.remove()">✕</button></div><input type="hidden" class="iu" value="${url}">${url?`<img src="${url}" style="max-height:70px;margin-top:4px;border-radius:6px">`:''}`;document.getElementById('imgEditor').appendChild(d);}
-function compressSlotImg(e,inp){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,420/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);inp.parentElement.parentElement.querySelector('.iu').value=c.toDataURL('image/jpeg',.72);};img.src=ev.target.result;};r.readAsDataURL(f);}
-function addMetaRow(t='row',k='',v=''){const d=document.createElement('div');d.dataset.t=t;d.style.cssText='display:flex;gap:4px;margin-bottom:4px';d.innerHTML=t==='sub'?`<input class="mk" placeholder="分區小標題" value="${k}" style="flex:1;margin:0;background:rgba(128,128,128,.15);font-weight:700"><button class="sec" onclick="this.parentElement.remove()">✕</button>`:`<input class="mk" placeholder="項目(如:身分)" value="${k}" style="flex:1;margin:0"><input class="mv" placeholder="內容" value="${v}" style="flex:2;margin:0"><button class="sec" onclick="this.parentElement.remove()">✕</button>`;document.getElementById('metaEditor').appendChild(d);}
-function addBlock(type,h='',body='',items=[]){const d=document.createElement('div');d.className='block-box';d.dataset.type=type;const del=`<button class="sec" style="float:right;padding:2px 6px" onclick="this.parentElement.remove()">✕</button>`;if(type==='rel')d.innerHTML=`${del}<label>👥 人物關係（名字=關係，逗號分隔）</label><input class="bh" value="${h||'人物關係'}"><textarea class="bi" rows="2" placeholder="例如：暖暖=好友, 路易=搭檔">${(items||[]).map(x=>`${x.name}=${x.rel}`).join(', ')}</textarea>`;else if(type==='radar')d.innerHTML=`${del}<label>📊 能力雷達圖（項目:分數，逗號分隔）</label><input class="bh" value="${h||'能力評估'}"><input class="bi" placeholder="例如：武力:90, 智力:85, 魅力:95" value="${(items||[]).map(x=>`${x.k}:${x.v}`).join(', ')}">`;else if(type==='quote')d.innerHTML=`${del}<label>💬 台詞集（每行一句）</label><input class="bh" value="${h||'代表台詞'}"><textarea class="bi" rows="3" placeholder="第一句台詞&#10;第二句台詞">${(items||[]).join('\n')}</textarea>`;else d.innerHTML=`${del}<label>${type==='acc'?'📂 風琴折疊條':type==='spoiler'?'⚠️ 劇透警示框':'📝 文字章節'}</label><input class="bh" placeholder="章節標題..." value="${h}"><textarea class="bb" rows="2" placeholder="輸入內容...">${body}</textarea>`;document.getElementById('blockEditor').appendChild(d);}
-function resetToStd(){document.getElementById('metaEditor').innerHTML='';document.getElementById('blockEditor').innerHTML='';['身分','性格'].forEach(k=>addMetaRow('row',k,''));addBlock('text','基本介紹','');}
-function openEdit(i){document.getElementById('editIdx').value=i;document.getElementById('imgEditor').innerHTML='';document.getElementById('metaEditor').innerHTML='';document.getElementById('blockEditor').innerHTML='';if(i>=0){const w=data.wikis[data.curGroup][i];document.getElementById('wName').value=w.name;document.getElementById('wColor').value=w.color||'#4a7c59';document.getElementById('wTags').value=(w.tags||[]).join(', ');(w.imgs||[]).forEach(im=>addImgSlot(im.label,im.url));(w.metas||[]).forEach(m=>addMetaRow(m.t,m.k,m.v));(w.blocks||[]).forEach(b=>addBlock(b.type,b.h,b.b,b.items));}else{document.getElementById('wName').value='';document.getElementById('wColor').value='#4a7c59';document.getElementById('wTags').value='';resetToStd();}showView('edit');}
-function saveWiki(){const name=document.getElementById('wName').value.trim();if(!name)return alert('請輸入詞條名稱！');const tags=document.getElementById('wTags').value.split(/[,，、]+/).map(s=>s.trim()).filter(Boolean);const imgs=[...document.querySelectorAll('#imgEditor > div')].map(d=>({label:d.querySelector('.il').value.trim(),url:d.querySelector('.iu').value})).filter(x=>x.url);const metas=[...document.querySelectorAll('#metaEditor > div')].map(d=>({t:d.dataset.t,k:d.querySelector('.mk').value.trim(),v:d.querySelector('.mv')?.value.trim()||''})).filter(m=>m.k||m.v);const blocks=[...document.querySelectorAll('#blockEditor > div')].map(d=>{const type=d.dataset.type,h=d.querySelector('.bh').value.trim()||'未命名';if(type==='rel')return{type,h,items:d.querySelector('.bi').value.split(/[,，、\n]+/).map(p=>{const[n,r]=p.split('=');return n&&r?{name:n.trim(),rel:r.trim()}:null;}).filter(Boolean)};if(type==='radar')return{type,h,items:d.querySelector('.bi').value.split(/[,，、]+/).map(p=>{const[k,v]=p.split(/[:：]/);return k&&v?{k:k.trim(),v:parseInt(v)||0}:null;}).filter(Boolean)};if(type==='quote')return{type,h,items:d.querySelector('.bi').value.split('\n').map(s=>s.trim()).filter(Boolean)};return{type,h,b:d.querySelector('.bb').value.trim()};});const obj={name,color:document.getElementById('wColor').value,tags,imgs,metas,blocks};const idx=parseInt(document.getElementById('editIdx').value);if(!data.wikis[data.curGroup])data.wikis[data.curGroup]=[];if(idx>=0){data.wikis[data.curGroup][idx]=obj;save();openDetail(idx);}else{data.wikis[data.curGroup].push(obj);save();showView('list');renderList();}}
-function addNavSec(title='',sub='',items=''){const d=document.createElement('div');d.className='block-box';d.innerHTML=`<button class="sec" style="float:right;padding:2px 6px" onclick="this.parentElement.remove()">✕</button><div style="display:flex;gap:4px;margin-bottom:4px"><input class="nt" placeholder="大橫條標題" value="${title}" style="flex:1;margin:0"><input class="ns" placeholder="左側小分類(可留白)" value="${sub}" style="flex:1;margin:0"></div><input class="ni" placeholder="詞條名單(逗號分隔)" value="${items}" style="margin:0">`;document.getElementById('navSecEditor').appendChild(d);}
-function openWorldEdit(){const w=data.worlds[data.curGroup]||{desc:'',portals:'',navSections:[]};document.getElementById('weDesc').value=w.desc||'';document.getElementById('wePortals').value=w.portals||'';document.getElementById('navSecEditor').innerHTML='';(w.navSections||[]).forEach(s=>addNavSec(s.title,s.sub,s.items));showView('worldEdit');}
-function saveWorld(){const navSections=[...document.querySelectorAll('#navSecEditor > div')].map(d=>({title:d.querySelector('.nt').value.trim(),sub:d.querySelector('.ns').value.trim(),items:d.querySelector('.ni').value.trim()})).filter(s=>s.title||s.items);data.worlds[data.curGroup]={desc:document.getElementById('weDesc').value.trim(),portals:document.getElementById('wePortals').value.trim(),navSections};save();showView('list');renderList();}
-function copyWiki(){const w=data.wikis[data.curGroup][curIdx],txt=`【${w.name}】\n`+(w.metas||[]).map(m=>m.t==='sub'?`\n[${m.k}]`:`${m.k}：${m.v}`).join('\n')+'\n'+(w.blocks||[]).map(b=>`\n◆ ${b.h}\n${b.b||(b.items||[]).map(x=>typeof x==='string'?x:`${x.name||x.k}:${x.rel||x.v}`).join(' / ')}`).join('');navigator.clipboard.writeText(txt).then(()=>alert('📋 百科詞條已複製！'));}
-function randomWiki(){const l=data.wikis[data.curGroup]||[];if(l.length)openDetail(Math.floor(Math.random()*l.length));}
-function scrollPage(toB){const y=toB?Math.max(document.body.scrollHeight,document.documentElement.scrollHeight):0;window.scrollTo({top:y,behavior:'smooth'});}
-function openPortal(){document.getElementById('ptWorldName').textContent=data.curGroup;document.getElementById('portalModal').classList.add('open');}
-function portalTo(file,from){save();const g=data.curGroup;try{localStorage.setItem(BR_KEY,JSON.stringify({from,world:g,wikis:data.wikis[g]||[]}));}catch{}location.href=file;}
-let curTh=JSON.parse(localStorage.getItem(TH_KEY)||'null')||{...TH_PRESETS.cream};
-function applyThemeObj(t){curTh=Object.assign({},TH_PRESETS.cream,t||{});const r=document.documentElement.style;r.setProperty('--bg',curTh.bg);r.setProperty('--card',curTh.card);r.setProperty('--border',curTh.border||curTh.bd||'#dcd2be');r.setProperty('--text',curTh.text||curTh.txt);r.setProperty('--sub',curTh.sub||'#786c5e');r.setProperty('--accent',curTh.accent||curTh.ac);r.setProperty('--green',curTh.green||curTh.gn);r.setProperty('--inp',curTh.inp||'rgba(255,255,255,.72)');localStorage.setItem(TH_KEY,JSON.stringify({bg:curTh.bg,card:curTh.card,bd:curTh.border||curTh.bd,txt:curTh.text||curTh.txt,sub:curTh.sub,ac:curTh.accent||curTh.ac,gn:curTh.green||curTh.gn,inp:curTh.inp}));}
-function openThemeModal(){document.getElementById('tBg').value=curTh.bg;document.getElementById('tCard').value=curTh.card;document.getElementById('tText').value=curTh.text||curTh.txt;document.getElementById('tAccent').value=curTh.accent||curTh.ac;document.getElementById('tGreen').value=curTh.green||curTh.gn;document.getElementById('themeModal').classList.add('open');}
-function setPresetTheme(k){applyThemeObj(TH_PRESETS[k]);openThemeModal();}
-function applyCustomTheme(){const bg=document.getElementById('tBg').value;applyThemeObj({bg,card:document.getElementById('tCard').value,text:document.getElementById('tText').value,accent:document.getElementById('tAccent').value,green:document.getElementById('tGreen').value,inp:parseInt(bg.slice(1),16)<0x888888?'rgba(0,0,0,.35)':'rgba(255,255,255,.72)'});}
-function buildExportObj(){const all=document.getElementById('exAll').checked,g=data.curGroup;const out=all?JSON.parse(JSON.stringify(data)):{groups:[g],curGroup:g,worlds:{[g]:data.worlds[g]},wikis:{[g]:data.wikis[g]},tagDescs:data.tagDescs||{}};if(document.getElementById('exTh').checked)out.theme=JSON.parse(localStorage.getItem(TH_KEY)||'null');return out;}
-function transferData(){document.getElementById('transBox').value=JSON.stringify(buildExportObj());document.getElementById('transModal').classList.add('open');}
-function genTransCode(){const str=JSON.stringify(buildExportObj());const box=document.getElementById('transBox');box.value=str;box.select();try{navigator.clipboard.writeText(str);}catch{}alert('📋 已產生並複製代碼！');}
-function dlBlob(txt,mime,fn){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:mime}));a.download=fn;a.click();}
-function downloadJson(){dlBlob(JSON.stringify(buildExportObj(),null,2),'application/json',`Wiki_${new Date().toISOString().slice(0,10)}.json`);}
-function downloadMd(){let md=`# 📖 ${data.curGroup}\n\n${data.worlds[data.curGroup]?.desc||''}\n\n`;(data.wikis[data.curGroup]||[]).forEach(w=>{md+=`## ${w.name}\n`+(w.tags?.length?`標籤：${w.tags.join(', ')}\n`:'')+(w.metas||[]).map(m=>`- ${m.k}：${m.v}`).join('\n')+'\n\n'+(w.blocks||[]).map(b=>`### ${b.h}\n${b.b||''}\n`).join('\n')+'\n';});dlBlob(md,'text/markdown;charset=utf-8',`${data.curGroup}_百科.md`);}
-function downloadTxt(){let tx=`【${data.curGroup}】\n${data.worlds[data.curGroup]?.desc||''}\n====================\n`;(data.wikis[data.curGroup]||[]).forEach(w=>{tx+=`\n◆ ${w.name}\n`+(w.metas||[]).map(m=>`${m.k}：${m.v}`).join('\n')+'\n'+(w.blocks||[]).map(b=>`[${b.h}] ${b.b||''}`).join('\n')+'\n';});dlBlob(tx,'text/plain;charset=utf-8',`${data.curGroup}_百科.txt`);}
-function uploadJson(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{document.getElementById('transBox').value=ev.target.result;importTransCode();};r.readAsText(f);e.target.value='';}
-function importTransCode(){const raw=document.getElementById('transBox').value.trim();if(!raw)return alert('請先貼上代碼或文字！');try{let p=JSON.parse(raw);if(p.theme||p.colors)applyThemeObj(p.theme||p.colors);if(p.groups&&p.wikis){if(confirm('按「確定」合併保留現有詞條，按「取消」覆蓋還原：')){p.groups.forEach(g=>{if(!data.groups.includes(g)){data.groups.push(g);data.worlds[g]=p.worlds[g]||{desc:'',portals:'全部詞條',navSections:[]};data.wikis[g]=[];}data.wikis[g].push(...(p.wikis[g]||[]));});}else data=p;save();renderGroups();showView('list');renderList();document.getElementById('transModal').classList.remove('open');return alert('✅ 百科匯入成功！');}if(p.book||p.bs){const books=p.bs||[p.book];let cnt=0;books.forEach(bk=>{const g=bk.n||'寫作書庫匯入';if(!data.groups.includes(g)){data.groups.push(g);data.worlds[g]={desc:`從《${g}》匯入`,portals:'全部詞條, 設定',navSections:[]};data.wikis[g]=[];}(bk.l||[]).forEach(x=>{data.wikis[g].push({name:x.t||'未命名',color:'#4a7c59',tags:['設定',...(x.ls||[])],imgs:x.foot?[{label:'插圖',url:x.foot}]:[],metas:[],blocks:[{type:'text',h:'設定內容',b:x.c||''}]});cnt++;});});data.curGroup=books[0].n||data.curGroup;save();renderGroups();showView('list');renderList();document.getElementById('transModal').classList.remove('open');return alert(`📚 已從寫作空間轉入 ${cnt} 筆設定詞條！`);}if(Array.isArray(p.pins)){const g=data.curGroup;if(!data.wikis[g])data.wikis[g]=[];p.pins.forEach(pin=>data.wikis[g].push({name:pin.n||'未命名地標',color:'#8c7355',tags:['地點',pin.c].filter(Boolean),imgs:[],metas:[{t:'row',k:'勢力',v:pin.f||''},{t:'row',k:'區域',v:pin.r||''}].filter(m=>m.v),blocks:[{type:'text',h:'地理設定',b:pin.d||''}]}));save();showView('list');renderList();document.getElementById('transModal').classList.remove('open');return alert(`🗺️ 已從地圖匯入 ${p.pins.length} 個地標詞條！`);}}catch{}const lines=raw.split(/\r?\n/),title=lines[0].replace(/^#+\s*/,'').trim()||'筆記詞條';if(!data.wikis[data.curGroup])data.wikis[data.curGroup]=[];data.wikis[data.curGroup].push({name:title.slice(0,24),color:'#4a7c59',tags:['筆記匯入'],imgs:[],metas:[],blocks:[{type:'text',h:'正文內容',b:raw}]});save();showView('list');renderList();document.getElementById('transModal').classList.remove('open');alert(`📝 已將純文字自動建立為詞條《${title.slice(0,24)}》！`);}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+function showView(v){['list','detail','tag','edit','worldEdit'].forEach(x=>document.getElementById(x+'View').classList.toggle('active',x===v));scrollPage(0)}
+function findGlobalWiki(name){for(const g of data.groups){const idx=(data.wikis[g]||[]).findIndex(w=>w.name===name);if(idx>=0)return{group:g,idx,wiki:data.wikis[g][idx]}}return null}
+function jumpToName(name){const f=findGlobalWiki(name);if(f){data.curGroup=f.group;renderGroups();openDetail(f.idx)}else openTagPage(name)}
+function linkify(text){let html=(text||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');const names=new Set();data.groups.forEach(g=>(data.wikis[g]||[]).forEach(w=>{if(w.name.length>=2)names.add(w.name)}));Object.keys(data.tagDescs||{}).forEach(t=>{if(t.length>=2)names.add(t)});const curName=(curIdx>=0&&data.wikis[data.curGroup]?.[curIdx])?data.wikis[data.curGroup][curIdx].name:'';[...names].sort((a,b)=>b.length-a.length).forEach(n=>{if(n!==curName)html=html.split(n).join(`<span class="wiki-link" onclick="jumpToName('${n}')">${n}</span>`)});return html}
+function renderGroups(){document.getElementById('groupBar').innerHTML=data.groups.map(g=>`<div class="chip ${g===data.curGroup?'active':''}" onclick="setGroup('${g}')" ondblclick="delGroup('${g}')">${g}</div>`).join('')+`<button class="sec" onclick="addGroup()">＋ 新世界</button>`}
+function setGroup(g){data.curGroup=g;curFilterTag='全部詞條';save();renderGroups();showView('list');renderList()}
+function addGroup(){const n=(prompt('新世界觀名稱：')||'').trim();if(!n)return;if(!data.groups.includes(n)){data.groups.push(n);data.worlds[n]={desc:'點擊編輯世界觀介紹...',portals:'全部詞條, 人物, 設定',navSections:[]};data.wikis[n]=[]}setGroup(n)}
+function delGroup(g){if(data.groups.length<=1)return alert('至少保留一個！');if(confirm(`刪除「${g}」？`)){data.groups=data.groups.filter(x=>x!==g);delete data.worlds[g];delete data.wikis[g];setGroup(data.groups[0])}}
+function buildNavboxHTML(wn){const secs=(data.worlds[wn]?.navSections)||[];if(!secs.length)return'';const rows=secs.map(s=>{const links=(s.items||'').split(/[,，、・\s]+/).filter(Boolean).map(n=>`<span class="wiki-link" style="text-decoration:none" onclick="jumpToName('${n}')">${n}</span>`).join(' ・ ');return`<div class="m-nav-sec">${s.title||'分組'}</div>`+(s.sub?`<div class="m-nav-row"><div class="m-nav-sub">${s.sub}</div><div class="m-nav-items">${links||'（空）'}</div></div>`:`<div class="m-nav-row"><div class="m-nav-items" style="width:100%;text-align:center">${links||'（空）'}</div></div>`)}).join('');return`<div class="m-nav"><div class="m-nav-top" onclick="const b=this.nextElementSibling;const c=b.style.display==='none';b.style.display=c?'block':'none';this.lastElementChild.textContent=c?'[折疊]':'[展開]'"><span>${wn}</span><span style="font-size:11px">[折疊]</span></div><div>${rows}</div></div>`}
+function renderList(){const wObj=data.worlds[data.curGroup]||{desc:'',portals:'全部詞條',navSections:[]};document.getElementById('worldBanner').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><strong style="color:var(--accent);font-size:14px">🌍 ${data.curGroup}</strong><button class="sec" onclick="openWorldEdit()">✏ 編輯世界</button></div><div style="font-size:12.5px;line-height:1.6;white-space:pre-wrap">${linkify(wObj.desc||'尚無介紹')}</div>`;const portals=(wObj.portals||'全部詞條').split(/[,，、]+/).map(x=>x.trim()).filter(Boolean);document.getElementById('portalGrid').innerHTML=portals.map(p=>`<div class="portal-btn" style="${curFilterTag===p?'background:var(--accent);color:#fff':''}" onclick="curFilterTag='${p}';renderList()">${p}</div>`).join('');const q=document.getElementById('searchBox').value.trim().toLowerCase(),list=data.wikis[data.curGroup]||[];const filtered=list.map((w,i)=>({...w,idx:i})).filter(w=>(curFilterTag==='全部詞條'||(w.tags||[]).includes(curFilterTag))&&(!q||JSON.stringify(w).toLowerCase().includes(q)));document.getElementById('wikiList').innerHTML=filtered.length?filtered.map(w=>{const av=(w.imgs&&w.imgs[0]?.url)?`<img src="${w.imgs[0].url}" class="thumb">`:`<div class="thumb">${w.name[0]}</div>`;const sub=(w.metas||[]).filter(m=>m.t==='row').slice(0,2).map(m=>`${m.k}:${m.v}`).join(' ｜ ')||(w.tags||[]).map(t=>'#'+t).join(' ');return`<div class="wiki-card" style="border-left-color:${w.color||'#8c7355'}" onclick="openDetail(${w.idx})">${av}<div style="flex:1;min-width:0"><strong style="font-size:14.5px">${w.name}</strong><div style="font-size:12px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub||'點擊查看'}</div></div></div>`}).join(''):`<div style="text-align:center;color:var(--sub);font-size:12px;padding:14px">此分類尚無詞條</div>`;document.getElementById('worldNavboxHome').innerHTML=buildNavboxHTML(data.curGroup)}
+function buildRadarSVG(items,color){if(!items||items.length<3)return'';const n=items.length,cx=85,cy=80,r=52;
+const pts=s=>items.map((_,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2;return`${cx+r*s*Math.cos(a)},${cy+r*s*Math.sin(a)}`}).join(' ');
+const dataPts=items.map((it,i)=>{const val=Math.min(100,Math.max(0,parseInt(it.v)||0))/100,a=(Math.PI*2*i/n)-Math.PI/2;return`${cx+r*val*Math.cos(a)},${cy+r*val*Math.sin(a)}`}).join(' ');
+const labels=items.map((it,i)=>{const a=(Math.PI*2*i/n)-Math.PI/2,lx=cx+(r+16)*Math.cos(a),ly=cy+(r+14)*Math.sin(a);return`<text x="${lx}" y="${ly}" font-size="10" fill="currentColor" text-anchor="middle" dominant-baseline="middle">${it.k}</text>`}).join('');
+const grade=v=>v>=90?'S':v>=80?'A':v>=70?'B':v>=60?'C':'D';
+const table=items.map(it=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--border);padding:3px 6px;font-size:12px"><span>${it.k}</span><strong>${grade(it.v)} (${it.v})</strong></div>`).join('');
+return`<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:8px;padding:6px"><svg width="170" height="160" style="flex-shrink:0"><polygon points="${pts(1)}" fill="rgba(128,128,128,.08)" stroke="#cbbba0"/><polygon points="${pts(.66)}" fill="none" stroke="#dcd2be"/><polygon points="${pts(.33)}" fill="none" stroke="#dcd2be"/><polygon points="${dataPts}" fill="${color}" fill-opacity=".35" stroke="${color}" stroke-width="2"/>${labels}</svg><div style="flex:1">${table}</div></div>`}
+function openDetail(i){curIdx=i;allFolded=false;const w=data.wikis[data.curGroup][i],c=w.color||'#4a7c59';
+document.getElementById('detailEditBtn').onclick=()=>openEdit(i);
+document.getElementById('detailDelBtn').onclick=()=>{if(confirm('刪除此詞條？')){data.wikis[data.curGroup].splice(i,1);save();showView('list');renderList()}};
+const imgs=(w.imgs||[]).filter(x=>x.url);let imgBox=imgs.length?`${imgs.length>1?`<div class="ib-tabs">${imgs.map((im,idx)=>`<div class="ib-tab ${idx===0?'active':''}" onclick="switchIbImg(this,'${im.url}')">${im.label||'形象'+(idx+1)}</div>`).join('')}</div>`:''}<img id="ibMainImg" src="${imgs[0].url}" class="ib-img">`:'';
+const metaRows=(w.metas||[]).map(m=>m.t==='sub'?`<div class="ib-sub">${m.k}</div>`:`<div class="ib-row"><div class="ib-k">${m.k}</div><div class="ib-v">${linkify(m.v)}</div></div>`).join('');
+const infobox=`<div class="infobox"><div class="ib-header" style="background:${c}">${w.name}</div>${imgBox}${metaRows}</div>`;
+const blocks=w.blocks||[];document.getElementById('anchorBar').innerHTML=blocks.map((b,idx)=>`<div class="anchor-item" onclick="document.getElementById('blk_${idx}').scrollIntoView({behavior:'smooth'})">${b.h}</div>`).join('');
+const blocksHtml=blocks.map((b,idx)=>{let inner='';
+if(b.type==='rel')inner=`<div class="rel-grid">${(b.items||[]).map(r=>{const f=findGlobalWiki(r.name),avUrl=f?.wiki?.imgs?.[0]?.url,avHtml=avUrl?`<img src="${avUrl}" class="rel-avatar">`:`<div class="rel-avatar">${(r.name||'?')[0]}</div>`;return`<div class="rel-card" onclick="jumpToName('${r.name}')">${avHtml}<div style="font-size:12px;color:var(--green);font-weight:700">${r.name}</div><div style="font-size:11px;color:var(--sub)">${r.rel}</div></div>`}).join('')}</div>`;
+else if(b.type==='radar')inner=buildRadarSVG(b.items,c);
+else if(b.type==='quote')inner=(b.items||[]).map((q,qi)=>`<div style="padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px">${qi+1}. ${linkify(q)}</div>`).join('');
+else if(b.type==='acc')return`<div class="acc-box" id="blk_${idx}"><div class="acc-head" onclick="const bd=this.nextElementSibling;const op=bd.style.display==='block';bd.style.display=op?'none':'block';this.lastElementChild.textContent=op?'∨':'∧'"><span>${b.h}</span><span>∨</span></div><div class="acc-body">${linkify(b.b)}</div></div>`;
+else if(b.type==='spoiler')return`<div class="spoiler-box" id="blk_${idx}"><div style="display:flex;justify-content:space-between;font-weight:700;color:#d97706;cursor:pointer" onclick="const bd=this.nextElementSibling;bd.style.display=bd.style.display==='block'?'none':'block'"><span>⚠️ ${b.h}（劇透）</span><span>[展開]</span></div><div style="display:none;margin-top:6px;white-space:pre-wrap">${linkify(b.b)}</div></div>`;
+else inner=`<div style="font-size:13px;line-height:1.65;white-space:pre-wrap">${linkify(b.b)}</div>`;
+return`<div id="blk_${idx}"><div class="moe-h2" style="border-left-color:${c}" onclick="const bd=this.nextElementSibling;const hid=bd.style.display==='none';bd.style.display=hid?'block':'none';this.lastElementChild.textContent=hid?'∨':'›'"><span>${b.h}</span><span style="font-size:12px;color:var(--sub)">∨</span></div><div class="blk-body">${inner}</div></div>`}).join('');
+const tagsHtml=(w.tags||[]).length?`<div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;display:flex;flex-wrap:wrap;gap:5px;align-items:center"><span style="color:var(--sub)">🏷 分類：</span>${w.tags.map(t=>`<span class="chip" style="padding:2px 9px;font-size:11.5px;color:var(--green)" onclick="openTagPage('${t}')">${t}</span>`).join('')}</div>`:'';
+document.getElementById('detailContent').innerHTML=`${infobox}${blocksHtml}${tagsHtml}${buildNavboxHTML(data.curGroup)}`;showView('detail')}
+function switchIbImg(tab,url){tab.parentElement.querySelectorAll('.ib-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');document.getElementById('ibMainImg').src=url}
+function toggleAllFolds(){allFolded=!allFolded;document.querySelectorAll('.blk-body').forEach(b=>b.style.display=allFolded?'none':'block')}
+function openTagPage(tagName){const desc=(data.tagDescs||{})[tagName]||'尚無介紹，點右上角即可撰寫！';
+document.getElementById('editTagBtn').onclick=()=>{const nv=prompt(`編輯【${tagName}】介紹：`,(data.tagDescs||{})[tagName]||'');if(nv!==null){if(!data.tagDescs)data.tagDescs={};data.tagDescs[tagName]=nv.trim();save();openTagPage(tagName)}};
+const matched=[];data.groups.forEach(g=>(data.wikis[g]||[]).forEach((w,idx)=>{if((w.tags||[]).includes(tagName)||JSON.stringify(w).includes(tagName))matched.push({g,idx,w})}));
+const cards=matched.length?matched.map(m=>`<div class="wiki-card" style="border-left-color:${m.w.color||'#4a7c59'}" onclick="data.curGroup='${m.g}';renderGroups();openDetail(${m.idx})"><div style="flex:1"><strong>${m.w.name}</strong> <span style="font-size:11px;color:var(--sub)">(${m.g})</span></div></div>`).join(''):'<div style="color:var(--sub);font-size:12px">尚無關聯詞條</div>';
+document.getElementById('tagContent').innerHTML=`<div class="moe-h2"><span>🏷 分類：${tagName}</span></div><div class="world-box" style="font-size:13px;line-height:1.6">${linkify(desc)}</div><div class="moe-h2"><span>關聯詞條（${matched.length}）</span></div>${cards}`;showView('tag')}
+function addImgSlot(label='',url=''){const d=document.createElement('div');d.className='block-box';d.innerHTML=`<div style="display:flex;gap:4px;align-items:center"><input class="il" placeholder="形象名稱" value="${label}" style="flex:1;margin:0"><input type="file" accept="image/*" style="flex:2;margin:0;padding:4px;font-size:11px" onchange="compressSlotImg(event,this)"><button class="sec" onclick="this.parentElement.parentElement.remove()">✕</button></div><input type="hidden" class="iu" value="${url}">${url?`<img src="${url}" style="max-height:70px;margin-top:4px;border-radius:6px">`:''}`;document.getElementById('imgEditor').appendChild(d)}
+function compressSlotImg(e,inp){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,420/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);inp.parentElement.parentElement.querySelector('.iu').value=c.toDataURL('image/jpeg',.72)};img.src=ev.target.result};r.readAsDataURL(f)}
+function addMetaRow(t='row',k='',v=''){const d=document.createElement('div');d.dataset.t=t;d.style.cssText='display:flex;gap:4px;margin-bottom:4px';d.innerHTML=t==='sub'?`<input class="mk" placeholder="分區小標題" value="${k}" style="flex:1;margin:0;background:rgba(128,128,128,.15);font-weight:700"><button class="sec" onclick="this.parentElement.remove()">✕</button>`:`<input class="mk" placeholder="項目" value="${k}" style="flex:1;margin:0"><input class="mv" placeholder="內容" value="${v}" style="flex:2;margin:0"><button class="sec" onclick="this.parentElement.remove()">✕</button>`;document.getElementById('metaEditor').appendChild(d)}
+function addBlock(type,h='',body='',items=[]){const d=document.createElement('div');d.className='block-box';d.dataset.type=type;const del=`<button class="sec" style="float:right;padding:2px 6px" onclick="this.parentElement.remove()">✕</button>`;
+if(type==='rel')d.innerHTML=`${del}<label>👥 人物關係（名字=關係，逗號分隔）</label><input class="bh" value="${h||'人物關係'}"><textarea class="bi" rows="2" placeholder="暖暖=好友, 路易=搭檔">${(items||[]).map(x=>`${x.name}=${x.rel}`).join(', ')}</textarea>`;
+else if(type==='radar')d.innerHTML=`${del}<label>📊 能力雷達圖（項目:分數，逗號分隔）</label><input class="bh" value="${h||'能力評估'}"><input class="bi" placeholder="武力:90, 智力:85, 魅力:95" value="${(items||[]).map(x=>`${x.k}:${x.v}`).join(', ')}">`;
+else if(type==='quote')d.innerHTML=`${del}<label>💬 台詞集（每行一句）</label><input class="bh" value="${h||'代表台詞'}"><textarea class="bi" rows="3">${(items||[]).join('\n')}</textarea>`;
+else d.innerHTML=`${del}<label>${type==='acc'?'📂 風琴折疊':type==='spoiler'?'⚠️ 劇透框':'📝 文字章節'}</label><input class="bh" placeholder="標題..." value="${h}"><textarea class="bb" rows="2" placeholder="內容...">${body}</textarea>`;document.getElementById('blockEditor').appendChild(d)}
+function resetToStd(){document.getElementById('metaEditor').innerHTML='';document.getElementById('blockEditor').innerHTML='';['身分','性格'].forEach(k=>addMetaRow('row',k,''));addBlock('text','基本介紹','')}
+function openEdit(i){document.getElementById('editIdx').value=i;document.getElementById('imgEditor').innerHTML='';document.getElementById('metaEditor').innerHTML='';document.getElementById('blockEditor').innerHTML='';if(i>=0){const w=data.wikis[data.curGroup][i];document.getElementById('wName').value=w.name;document.getElementById('wColor').value=w.color||'#4a7c59';document.getElementById('wTags').value=(w.tags||[]).join(', ');(w.imgs||[]).forEach(im=>addImgSlot(im.label,im.url));(w.metas||[]).forEach(m=>addMetaRow(m.t,m.k,m.v));(w.blocks||[]).forEach(b=>addBlock(b.type,b.h,b.b,b.items))}else{document.getElementById('wName').value='';document.getElementById('wColor').value='#4a7c59';document.getElementById('wTags').value='';resetToStd()}showView('edit')}
+function saveWiki(){const name=document.getElementById('wName').value.trim();if(!name)return alert('請輸入詞條名稱！');
+const tags=document.getElementById('wTags').value.split(/[,，、]+/).map(s=>s.trim()).filter(Boolean);
+const imgs=[...document.querySelectorAll('#imgEditor > div')].map(d=>({label:d.querySelector('.il').value.trim(),url:d.querySelector('.iu').value})).filter(x=>x.url);
+const metas=[...document.querySelectorAll('#metaEditor > div')].map(d=>({t:d.dataset.t,k:d.querySelector('.mk').value.trim(),v:d.querySelector('.mv')?.value.trim()||''})).filter(m=>m.k||m.v);
+const blocks=[...document.querySelectorAll('#blockEditor > div')].map(d=>{const type=d.dataset.type,h=d.querySelector('.bh').value.trim()||'未命名';if(type==='rel')return{type,h,items:d.querySelector('.bi').value.split(/[,，、\n]+/).map(p=>{const[n,r]=p.split('=');return n&&r?{name:n.trim(),rel:r.trim()}:null}).filter(Boolean)};if(type==='radar')return{type,h,items:d.querySelector('.bi').value.split(/[,，、]+/).map(p=>{const[k,v]=p.split(/[:：]/);return k&&v?{k:k.trim(),v:parseInt(v)||0}:null}).filter(Boolean)};if(type==='quote')return{type,h,items:d.querySelector('.bi').value.split('\n').map(s=>s.trim()).filter(Boolean)};return{type,h,b:d.querySelector('.bb').value.trim()}});
+const obj={name,color:document.getElementById('wColor').value,tags,imgs,metas,blocks},idx=parseInt(document.getElementById('editIdx').value);
+if(!data.wikis[data.curGroup])data.wikis[data.curGroup]=[];if(idx>=0){data.wikis[data.curGroup][idx]=obj;save();openDetail(idx)}else{data.wikis[data.curGroup].push(obj);save();showView('list');renderList()}}
+function addNavSec(title='',sub='',items=''){const d=document.createElement('div');d.className='block-box';d.innerHTML=`<button class="sec" style="float:right;padding:2px 6px" onclick="this.parentElement.remove()">✕</button><div style="display:flex;gap:4px;margin-bottom:4px"><input class="nt" placeholder="大橫條標題" value="${title}" style="flex:1;margin:0"><input class="ns" placeholder="左側小分類" value="${sub}" style="flex:1;margin:0"></div><input class="ni" placeholder="詞條名單" value="${items}" style="margin:0">`;document.getElementById('navSecEditor').appendChild(d)}
+function openWorldEdit(){const w=data.worlds[data.curGroup]||{desc:'',portals:'',navSections:[]};document.getElementById('weDesc').value=w.desc||'';document.getElementById('wePortals').value=w.portals||'';document.getElementById('navSecEditor').innerHTML='';(w.navSections||[]).forEach(s=>addNavSec(s.title,s.sub,s.items));showView('worldEdit')}
+function saveWorld(){const navSections=[...document.querySelectorAll('#navSecEditor > div')].map(d=>({title:d.querySelector('.nt').value.trim(),sub:d.querySelector('.ns').value.trim(),items:d.querySelector('.ni').value.trim()})).filter(s=>s.title||s.items);data.worlds[data.curGroup]={desc:document.getElementById('weDesc').value.trim(),portals:document.getElementById('wePortals').value.trim(),navSections};save();showView('list');renderList()}
+function copyWiki(){const w=data.wikis[data.curGroup][curIdx],txt=`【${w.name}】\n`+(w.metas||[]).map(m=>m.t==='sub'?`\n[${m.k}]`:`${m.k}：${m.v}`).join('\n')+'\n'+(w.blocks||[]).map(b=>`\n◆ ${b.h}\n${b.b||(b.items||[]).map(x=>typeof x==='string'?x:`${x.name||x.k}:${x.rel||x.v}`).join(' / ')}`).join('');navigator.clipboard?.writeText(txt);alert('📋 已複製！')}
+function randomWiki(){const l=data.wikis[data.curGroup]||[];if(l.length)openDetail(Math.floor(Math.random()*l.length))}
+function scrollPage(toB){window.scrollTo({top:toB?document.body.scrollHeight:0,behavior:'smooth'})}
+function openPortal(){document.getElementById('ptWorldName').textContent=data.curGroup;document.getElementById('portalModal').classList.add('open')}
+function portalTo(file,from){save();const g=data.curGroup;try{localStorage.setItem(BR_KEY,JSON.stringify({from,world:g,wikis:data.wikis[g]||[]}))}catch{}if(window.self!==window.top)window.parent.postMessage({syvPortal:file},'*');else location.href=file}
+let curTh=JSON.parse(localStorage.getItem(TH_KEY)||'null')||{...P[0]};
+function applyThemeObj(t){curTh={...P[0],...(t||{})};const r=document.documentElement.style;r.setProperty('--bg',curTh.bg);r.setProperty('--card',curTh.card);r.setProperty('--border',curTh.border||curTh.bd||'#dcd2be');r.setProperty('--text',curTh.text||curTh.txt);r.setProperty('--sub',curTh.sub||'#786c5e');r.setProperty('--accent',curTh.accent||curTh.ac);r.setProperty('--green',curTh.green||curTh.gn);r.setProperty('--inp',curTh.inp||'rgba(255,255,255,.72)');localStorage.setItem(TH_KEY,JSON.stringify({bg:curTh.bg,card:curTh.card,bd:curTh.border||curTh.bd,txt:curTh.text||curTh.txt,sub:curTh.sub,ac:curTh.accent||curTh.ac,gn:curTh.green||curTh.gn,inp:curTh.inp}))}
+function openThemeModal(){document.getElementById('tBg').value=curTh.bg;document.getElementById('tCard').value=curTh.card;document.getElementById('tText').value=curTh.text||curTh.txt;document.getElementById('tAccent').value=curTh.accent||curTh.ac;document.getElementById('tGreen').value=curTh.green||curTh.gn;document.getElementById('themeModal').classList.add('open')}
+function setPresetTheme(k){applyThemeObj(P[k]);openThemeModal()}
+function applyCustomTheme(){const bg=document.getElementById('tBg').value;applyThemeObj({bg,card:document.getElementById('tCard').value,text:document.getElementById('tText').value,accent:document.getElementById('tAccent').value,green:document.getElementById('tGreen').value,inp:parseInt(bg.slice(1),16)<0x888888?'rgba(0,0,0,.35)':'rgba(255,255,255,.72)'})}
+function buildExportObj(){const all=document.getElementById('exAll').checked,g=data.curGroup;const out=all?JSON.parse(JSON.stringify(data)):{groups:[g],curGroup:g,worlds:{[g]:data.worlds[g]},wikis:{[g]:data.wikis[g]},tagDescs:data.tagDescs||{}};if(document.getElementById('exTh').checked)out.theme=JSON.parse(localStorage.getItem(TH_KEY)||'null');return out}
+function transferData(){document.getElementById('transBox').value=JSON.stringify(buildExportObj());document.getElementById('transModal').classList.add('open')}
+function genTransCode(){const s=JSON.stringify(buildExportObj()),b=document.getElementById('transBox');b.value=s;b.select();navigator.clipboard?.writeText(s);alert('📋 已複製！')}
+function dlBlob(t,m,f){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=f;a.click()}
+function downloadJson(){dlBlob(JSON.stringify(buildExportObj()),'application/json','Wiki.json')}
+function downloadMd(){let md=`# 📖 ${data.curGroup}\n\n${data.worlds[data.curGroup]?.desc||''}\n\n`;(data.wikis[data.curGroup]||[]).forEach(w=>{md+=`## ${w.name}\n`+(w.metas||[]).map(m=>`- ${m.k}：${m.v}`).join('\n')+'\n\n'+(w.blocks||[]).map(b=>`### ${b.h}\n${b.b||''}\n`).join('\n')+'\n'});dlBlob(md,'text/markdown',`${data.curGroup}.md`)}
+function downloadTxt(){let tx=`【${data.curGroup}】\n`;(data.wikis[data.curGroup]||[]).forEach(w=>{tx+=`\n◆ ${w.name}\n`+(w.blocks||[]).map(b=>`[${b.h}] ${b.b||''}`).join('\n')+'\n'});dlBlob(tx,'text/plain',`${data.curGroup}.txt`)}
+function uploadJson(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{document.getElementById('transBox').value=ev.target.result;importTransCode()};r.readAsText(f);e.target.value=''}
+function smartMergeW(g,items){if(!data.wikis[g])data.wikis[g]=[];items.forEach(it=>{let ex=data.wikis[g].find(w=>w.name===it.name);if(ex){ex.blocks=it.blocks;if(it.tags?.length)ex.tags=[...new Set([...(ex.tags||[]),...it.tags])];if(it.imgs?.length)ex.imgs=it.imgs;if(it.metas?.length)ex.metas=it.metas}else data.wikis[g].push(it)})}
+function importTransCode(){const raw=document.getElementById('transBox').value.trim();if(!raw)return;try{let p=JSON.parse(raw);if(p.theme)applyThemeObj(p.theme);if(p.groups&&p.wikis){data=p;save();renderGroups();showView('list');renderList();document.getElementById('transModal').classList.remove('open');return alert('✅ 匯入成功！')}}catch{}data.wikis[data.curGroup].push({name:raw.slice(0,18),color:'#4a7c59',tags:['筆記'],imgs:[],metas:[],blocks:[{type:'text',h:'內容',b:raw}]});save();renderList();document.getElementById('transModal').classList.remove('open');alert('✅ 已建詞條！')}
 const br=JSON.parse(localStorage.getItem(BR_KEY)||'null');
-if(br){localStorage.removeItem(BR_KEY);if((br.from==='write'||br.from==='reader')&&br.book){const g=br.book.n||'寫作書庫同步';if(!data.groups.includes(g)){data.groups.push(g);data.worlds[g]={desc:`同步自《${g}》`,portals:'全部詞條, 設定',navSections:[]};data.wikis[g]=[];}(br.book.l||[]).forEach(x=>{if(!data.wikis[g].some(w=>w.name===x.t))data.wikis[g].push({name:x.t||'未命名',color:'#4a7c59',tags:['設定',...(x.ls||[])],imgs:x.foot?[{label:'插圖',url:x.foot}]:[],metas:[],blocks:[{type:'text',h:'設定內容',b:x.c||''}]});});data.curGroup=g;save();}else if(br.from==='map'&&Array.isArray(br.pins)){const g=data.curGroup;if(!data.wikis[g])data.wikis[g]=[];br.pins.forEach(p=>{if(!data.wikis[g].some(w=>w.name===p.n))data.wikis[g].push({name:p.n||'未命名地標',color:'#8c7355',tags:['地點',p.c].filter(Boolean),imgs:[],metas:[{t:'row',k:'勢力',v:p.f||''},{t:'row',k:'區域',v:p.r||''}].filter(m=>m.v),blocks:[{type:'text',h:'地理設定',b:p.d||''}]});});save();}}
-applyThemeObj(curTh);
-try{localStorage.setItem('_wt','1');localStorage.removeItem('_wt');document.getElementById('dot').classList.add('ok');}catch{}
-renderGroups();renderList();
-</script>
-</body>
-</html>
+if(br){localStorage.removeItem(BR_KEY);if((br.from==='write'||br.from==='reader')&&br.book){const g=br.book.n||'寫作書庫同步';if(!data.groups.includes(g)){data.groups.push(g);data.worlds[g]={desc:`同步自《${g}》`,portals:'全部詞條, 設定',navSections:[]};data.wikis[g]=[]}smartMergeW(g,(br.book.l||[]).map(x=>({name:x.t||'未命名',color:'#4a7c59',tags:['設定',...(x.ls||[])],imgs:x.foot?[{label:'插圖',url:x.foot}]:[],metas:[],blocks:[{type:'text',h:'設定內容',b:x.c||''}]})));data.curGroup=g;save()}else if(br.from==='map'&&Array.isArray(br.pins)){smartMergeW(data.curGroup,br.pins.map(p=>({name:p.n||'地標',color:'#8c7355',tags:['地點',p.c].filter(Boolean),imgs:[],metas:[{t:'row',k:'勢力',v:p.f||''},{t:'row',k:'區域',v:p.r||''}].filter(m=>m.v),blocks:[{type:'text',h:'地理設定',b:p.d||''}]})));save()}}
+applyThemeObj(curTh);try{localStorage.setItem('_wt','1');localStorage.removeItem('_wt');document.getElementById('dot').classList.add('ok')}catch{}renderGroups();renderList();
+</script></body></html>

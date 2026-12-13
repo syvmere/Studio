@@ -1,183 +1,78 @@
-﻿<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>Studio</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23f5f0e6' stroke='%238c7355' stroke-width='6'/><text x='50' y='67' font-size='54' text-anchor='middle'>🧰</text></svg>">
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23f5f0e6' stroke='%238c7355' stroke-width='6'/><text x='50' y='67' font-size='54' text-anchor='middle'>🧰</text></svg>">
-<style>
-  :root{--bg:#f5f0e6;--card:#fbf8f3;--bd:#dcd2be;--txt:#3d352e;--sub:#786c5e;--ac:#8c7355;--gn:#4a7c59;--no:#dc2626;--inp:rgba(255,255,255,.72)}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--txt);padding:12px;max-width:520px;margin:0 auto;padding-bottom:60px}
-  .app{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
-  header{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:12px;gap:6px}
-  .title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px;color:var(--txt)}
-  .sub{font-size:11.5px;color:var(--sub);margin-top:2px}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--no);display:inline-block;flex-shrink:0}
-  .dot.ok{background:#22c55e;box-shadow:0 0 6px #22c55e}
-  .row{display:flex;align-items:center;gap:5px}
-  .btn{background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:9px;font-size:12.5px;cursor:pointer;white-space:nowrap;min-height:34px}
-  .btn.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
-  .card{display:flex;align-items:center;gap:10px;background:var(--inp);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
-  .ico{font-size:1.3rem;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.12);border-radius:10px;flex-shrink:0;overflow:hidden;font-weight:700}
-  .ico img{width:100%;height:100%;object-fit:cover}
-  .info{flex:1;min-width:0}
-  .tag{font-size:10.5px;padding:1px 6px;border-radius:10px;background:rgba(74,124,89,.18);color:var(--gn);font-weight:700}
-  .tag.w{background:rgba(217,119,6,.18);color:#d97706}
-  .add{width:100%;padding:10px;background:rgba(128,128,128,.08);border:1px dashed var(--ac);border-radius:10px;color:var(--ac);font-weight:700;font-size:13px;margin:4px 0 14px;cursor:pointer}
-  textarea,input{width:100%;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:9px;padding:8px;font-size:13.5px}
-  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;align-items:center;justify-content:center;padding:14px}
-  .mbox{background:var(--card);color:var(--txt);border:1px solid var(--bd);border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
-  .c-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12.5px}
-  input[type="color"]{width:44px;height:28px;border:none;background:none;padding:0}
-  .fnav{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:80}
-  .fbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--txt);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
-  #view{display:none;position:fixed;inset:0;background:var(--bg);z-index:99;flex-direction:column}
-  #vbar{height:46px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 12px}
-  #vframe{flex:1;width:100%;border:none;background:#fff}
-</style>
-</head>
-<body>
-<div class="app">
-  <header>
-    <div onclick="editTitle()" style="min-width:0;cursor:pointer">
-      <div class="title">🧰 <span id="h-t">Studio</span> <span class="dot" id="dot" title="離線安全狀態燈"></span></div>
-      <div class="sub" id="h-s">by syv mere</div>
-    </div>
-    <div class="row">
-      <button class="btn" onclick="openM('pal')">🎨 調色</button>
-      <button class="btn" onclick="openM('hub')">⇄ 轉接</button>
-      <button class="btn pri" onclick="editT(-1)">＋ 工具</button>
-    </div>
-  </header>
-  <div id="list"></div>
-  <button class="add" onclick="editT(-1)">＋ 新增自訂工具卡片</button>
-  <input type="file" id="fp" hidden>
-  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:700">
-    <span>📝 隨手靈感便籤（自動存檔）</span>
-    <span style="color:var(--no);cursor:pointer" onclick="clrM()">清空</span>
-  </div>
-  <textarea id="memo" rows="4" placeholder="記下突如其來的劇情靈感、設定草稿..."></textarea>
-</div>
-<div class="fnav"><button class="fbtn" onclick="goY(0)">↑</button><button class="fbtn" onclick="goY(1)">↓</button></div>
-<div class="modal" id="ed-m" onclick="if(event.target===this)closeM('ed-m')">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b id="ed-hd">✏️ 編輯工具卡片</b><button class="btn" onclick="closeM('ed-m')">✕</button></div>
-    <input id="ed-n" placeholder="工具名稱（如：Map）" style="margin-bottom:6px">
-    <input id="ed-d" placeholder="簡短說明（如：世界觀地圖製作器）" style="margin-bottom:6px">
-    <div class="row" style="margin-bottom:10px">
-      <input id="ed-i" placeholder="Emoji / 簡稱 / 圖片網址" style="flex:1">
-      <label class="btn" style="margin:0;display:flex;align-items:center">🖼 選圖<input type="file" accept="image/*" hidden onchange="pickIco(this)"></label>
-    </div>
-    <button class="btn pri" style="width:100%" onclick="saveT()">💾 儲存設定</button>
-  </div>
-</div>
-<div class="modal" id="pal" onclick="if(event.target===this)closeM('pal')">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>🎨 全站同步調色盤</b><button class="btn" onclick="closeM('pal')">✕</button></div>
-    <p style="font-size:11.5px;color:var(--sub);margin-bottom:8px">調整後全工作室（Studio、Map、Write、Reader、Wiki）自動同步統一色系！</p>
-    <div class="row" style="margin-bottom:10px;flex-wrap:wrap">
-      <button class="btn" onclick="preset('cream')">📜 經典米杏</button>
-      <button class="btn" onclick="preset('dark')">🌙 深夜護眼</button>
-      <button class="btn" onclick="preset('mint')">🌿 薄荷青瓷</button>
-      <button class="btn" onclick="preset('sakura')">🌸 櫻花絳紫</button>
-    </div>
-    <div class="c-item"><span>網頁大背景</span><input type="color" id="c-bg" onchange="setC('bg',this.value)"></div>
-    <div class="c-item"><span>卡片主底色</span><input type="color" id="c-card" onchange="setC('card',this.value)"></div>
-    <div class="c-item"><span>主要文字色</span><input type="color" id="c-txt" onchange="setC('txt',this.value)"></div>
-    <div class="c-item"><span>標籤強調色</span><input type="color" id="c-ac" onchange="setC('ac',this.value)"></div>
-    <div class="c-item"><span>主綠點綴色</span><input type="color" id="c-gn" onchange="setC('gn',this.value)"></div>
-    <button class="btn pri" style="width:100%;margin-top:8px" onclick="closeM('pal')">完成調色</button>
-  </div>
-</div>
-<div class="modal" id="hub" onclick="if(event.target===this)closeM('hub')">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>⇄ 萬能資料轉接中心</b><button class="btn" onclick="closeM('hub')">✕</button></div>
-    <div style="font-size:11.5px;color:var(--sub);margin-bottom:4px">勾選要匯出的內容（可選任何格式匯出／匯入）：</div>
-    <div class="row" style="margin-bottom:8px;font-size:12px;flex-wrap:wrap">
-      <label><input type="checkbox" id="ex-ui" checked> 外觀配色</label>
-      <label><input type="checkbox" id="ex-list" checked> 工具清單</label>
-      <label><input type="checkbox" id="ex-code" checked> 工具原始碼</label>
-      <label><input type="checkbox" id="ex-memo" checked> 便籤</label>
-    </div>
-    <textarea id="imp-box" rows="3" style="margin-bottom:6px" placeholder="點產生代碼可複製；或貼入任何工具代碼 / JSON / MD / TXT / HTML..."></textarea>
-    <div class="row" style="margin-bottom:6px">
-      <button class="btn" style="flex:1" onclick="doExport('txt')">📋 產生並複製代碼</button>
-      <button class="btn pri" style="flex:1" onclick="doImportText()">📥 智慧匯入代碼</button>
-    </div>
-    <div class="row" style="border-top:1px dashed var(--bd);padding-top:8px;flex-wrap:wrap">
-      <button class="btn" style="flex:1" onclick="doExport('json')">💾 .json</button>
-      <button class="btn" style="flex:1" onclick="doExport('md')">📝 .md</button>
-      <button class="btn" style="flex:1" onclick="doExport('plain')">📄 .txt</button>
-      <button class="btn pri" style="flex:1" onclick="impFile()">📂 讀取任何檔</button>
-    </div>
-  </div>
-</div>
+﻿<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Studio</title><style>
+:root{--bg:#f5f0e6;--card:#fbf8f3;--bd:#dcd2be;--txt:#3d352e;--sub:#786c5e;--ac:#8c7355;--gn:#4a7c59;--no:#dc2626;--inp:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding:12px;max-width:520px;margin:0 auto;padding-bottom:60px}
+.app{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}
+header,.row,.c-item,#vbar{display:flex;align-items:center;gap:6px}
+header,.c-item,#vbar{justify-content:space-between}
+header{padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px}.sub{font-size:11.5px;color:var(--sub)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--no)}.dot.ok{background:#22c55e}
+.btn{background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:9px;font-size:12.5px;min-height:34px;cursor:pointer}
+.btn.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
+.card{display:flex;align-items:center;gap:10px;background:var(--inp);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.ico{font-size:1.3rem;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.12);border-radius:10px;flex-shrink:0;overflow:hidden}.ico img{width:100%;height:100%;object-fit:cover}
+.add{width:100%;padding:10px;background:rgba(128,128,128,.08);border:1px dashed var(--ac);border-radius:10px;color:var(--ac);font-weight:700;margin:4px 0 14px}
+textarea,input{width:100%;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:9px;padding:8px;font-size:13.5px}
+.modal,#view{display:none;position:fixed;inset:0;z-index:90}.modal{background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:14px}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;width:100%;max-width:420px;max-height:86vh;overflow-y:auto}
+#view{background:var(--bg);z-index:99;flex-direction:column}#vbar{height:46px;background:var(--card);border-bottom:1px solid var(--bd);padding:0 12px}#vframe{flex:1;width:100%;border:none}
+</style></head><body>
+<div class="app"><header><div onclick="editTitle()" style="cursor:pointer"><div class="title">🧰 <span id="h-t">Studio</span> <span class="dot" id="dot"></span></div><div class="sub" id="h-s">by syv mere</div></div><div class="row"><button class="btn" onclick="openM('pal')">🎨 調色</button><button class="btn" onclick="openM('hub')">⇄ 轉接</button><button class="btn pri" onclick="editT(-1)">＋ 工具</button></div></header>
+<div id="list"></div><button class="add" onclick="editT(-1)">＋ 新增自訂工具卡片</button><input type="file" id="fp" hidden>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:700"><span>📝 隨手靈感便籤</span><span style="color:var(--no);cursor:pointer" onclick="clrM()">清空</span></div>
+<textarea id="memo" rows="4" placeholder="記下靈感、設定草稿..."></textarea></div>
+<div class="modal" id="ed-m" onclick="if(event.target===this)closeM('ed-m')"><div class="mbox">
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="ed-hd">✏️ 編輯卡片</b><button class="btn" onclick="closeM('ed-m')">✕</button></div>
+<input id="ed-n" placeholder="名稱" style="margin-bottom:6px"><input id="ed-d" placeholder="說明" style="margin-bottom:6px">
+<div class="row" style="margin-bottom:10px"><input id="ed-i" placeholder="Emoji 或圖片網址" style="flex:1"><label class="btn">🖼 選圖<input type="file" accept="image/*" hidden onchange="pickIco(this)"></label></div>
+<button class="btn pri" style="width:100%" onclick="saveT()">💾 儲存</button></div></div>
+<div class="modal" id="pal" onclick="if(event.target===this)closeM('pal')"><div class="mbox">
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>🎨 全站同步調色盤</b><button class="btn" onclick="closeM('pal')">✕</button></div>
+<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="preset(0)">📜 米杏</button><button class="btn" onclick="preset(1)">🌙 深夜</button><button class="btn" onclick="preset(2)">🌿 青瓷</button><button class="btn" onclick="preset(3)">🌸 絳紫</button></div>
+<div class="c-item"><span>大背景</span><input type="color" id="c-bg" onchange="setC('bg',this.value)"></div>
+<div class="c-item"><span>卡片底</span><input type="color" id="c-card" onchange="setC('card',this.value)"></div>
+<div class="c-item"><span>文字色</span><input type="color" id="c-txt" onchange="setC('txt',this.value)"></div>
+<div class="c-item"><span>強調色</span><input type="color" id="c-ac" onchange="setC('ac',this.value)"></div>
+<div class="c-item"><span>點綴色</span><input type="color" id="c-gn" onchange="setC('gn',this.value)"></div>
+<button class="btn pri" style="width:100%;margin-top:8px" onclick="closeM('pal')">完成</button></div></div>
+<div class="modal" id="hub" onclick="if(event.target===this)closeM('hub')"><div class="mbox">
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>⇄ 萬能轉接中心</b><button class="btn" onclick="closeM('hub')">✕</button></div>
+<textarea id="imp-box" rows="3" style="margin-bottom:6px" placeholder="貼入代碼 / JSON / MD / TXT / HTML..."></textarea>
+<div class="row" style="margin-bottom:6px"><button class="btn" style="flex:1" onclick="doExport('txt')">📋 複製代碼</button><button class="btn pri" style="flex:1" onclick="doImportText()">📥 智慧匯入</button></div>
+<div class="row" style="flex-wrap:wrap"><button class="btn" style="flex:1" onclick="doExport('json')">💾 .json</button><button class="btn" style="flex:1" onclick="doExport('md')">📝 .md</button><button class="btn pri" style="flex:1" onclick="impFile()">📂 讀檔</button></div></div></div>
 <div id="view"><div id="vbar"><button class="btn" onclick="clsV()">← 返回 Studio</button><b id="vt"></b><button class="btn" id="vext">↗ 獨立分頁</button></div><iframe id="vframe"></iframe></div>
 <script>
-const K={cfg:"ws_cfg_v6",h:"ws_h2",m:"ws_m1",th:"studio_theme_sync_v1"};
-const PRESETS={
-  cream:{bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},
-  dark:{bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},
-  mint:{bg:"#eef4f0",card:"#f8fbf9",bd:"#c7dfd1",txt:"#2c3e35",sub:"#5c7a6b",ac:"#5a8270",gn:"#3b7a57",inp:"rgba(255,255,255,.75)"},
-  sakura:{bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}
-};
-let cfg=JSON.parse(localStorage.getItem(K.cfg)||"null")||{
-  title:"Studio",sub:"by syv mere",
-  tools:[
-    {id:"map",t:"Map",d:"世界觀地圖製作器",i:"🗺️",src:"map.html"},
-    {id:"write",t:"Write",d:"自由書櫃寫作空間",i:"🖋️",src:"write.html"},
-    {id:"reader",t:"Reader",d:"輕小說電子書閱讀器",i:"📕",src:"reader.html"},
-    {id:"wiki",t:"Wiki",d:"萬物皆可成詞條",i:"📖",src:"wiki.html"}
-  ]
-};
-let th=JSON.parse(localStorage.getItem(K.th)||"null")||{...PRESETS.cream},editIdx=-1,mode="bind",pid=null;
-const saveCfg=()=>localStorage.setItem(K.cfg,JSON.stringify(cfg));
-const saveTh=()=>{localStorage.setItem(K.th,JSON.stringify(th));applyUI();};
-const getH=()=>JSON.parse(localStorage.getItem(K.h)||"{}");
-const goY=b=>{window.scrollTo({top:b?document.body.scrollHeight:0,behavior:"smooth"});};
-function applyUI(){
-  const c=Object.assign({},PRESETS.cream,th),r=document.documentElement.style;
-  ["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));
-  ["bg","card","txt","ac","gn"].forEach(k=>{const el=document.getElementById("c-"+k);if(el)el.value=c[k];});
-  document.getElementById("h-t").textContent=cfg.title;document.getElementById("h-s").textContent=cfg.sub;
-}
-function renderIcon(i){return!i?"🛠️":(i.startsWith("http")||i.startsWith("data:"))?`<img src="${i}">`:i;}
-function draw(){
-  applyUI();const box=document.getElementById("list"),h=getH();box.innerHTML="";
-  cfg.tools.forEach((x,idx)=>{
-    const ok=!!h[x.id]||!!x.src,d=document.createElement("div");d.className="card";d.onclick=()=>run(x);
-    d.innerHTML=`<div class="ico">${renderIcon(x.i)}</div><div class="info"><b>${x.t}</b> <span class="tag ${ok?'':'w'}">${ok?'已就緒':'待綁定'}</span><div style="font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">${x.d}</div></div><div class="row" onclick="event.stopPropagation()"><button class="btn" onclick="mv(${idx},-1)">↑</button><button class="btn" onclick="editT(${idx})">✎</button><button class="btn" onclick="bind('${x.id}')">📂</button><button class="btn" style="color:var(--no)" onclick="del(${idx})">✕</button></div>`;
-    box.appendChild(d);
-  });
-}
-function openM(id){document.getElementById(id).style.display="flex";}
-function closeM(id){document.getElementById(id).style.display="none";}
-function preset(n){th={...PRESETS[n]};saveTh();}
-function setC(k,v){th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";saveTh();}
-function editTitle(){const t=prompt("修改主標題：",cfg.title);if(t!==null&&t.trim())cfg.title=t.trim();const s=prompt("修改副標題：",cfg.sub);if(s!==null)cfg.sub=s.trim();saveCfg();draw();}
-function mv(i,dir){const j=i+dir;if(j<0||j>=cfg.tools.length)return;[cfg.tools[i],cfg.tools[j]]=[cfg.tools[j],cfg.tools[i]];saveCfg();draw();}
-function editT(i){editIdx=i;const x=i>=0?cfg.tools[i]:{t:"",d:"",i:"🛠️"};document.getElementById("ed-hd").textContent=i>=0?"✏️ 編輯工具卡片":"➕ 新增工具卡片";document.getElementById("ed-n").value=x.t;document.getElementById("ed-d").value=x.d;document.getElementById("ed-i").value=x.i;openM("ed-m");}
-function pickIco(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=96;c.height=96;c.getContext("2d").drawImage(im,0,0,96,96);document.getElementById("ed-i").value=c.toDataURL("image/png");};im.src=ev.target.result;};r.readAsDataURL(f);inp.value="";}
-function saveT(){const t=document.getElementById("ed-n").value.trim();if(!t)return alert("請輸入工具名稱");const d=document.getElementById("ed-d").value.trim()||"自訂離線工具",i=document.getElementById("ed-i").value.trim()||"🛠️";if(editIdx>=0){Object.assign(cfg.tools[editIdx],{t,d,i});}else{const id="t_"+Date.now();cfg.tools.push({id,t,d,i});if(confirm("現在選取 HTML 檔案綁定嗎？"))setTimeout(()=>bind(id),100);}saveCfg();draw();closeM("ed-m");}
-function del(i){if(!confirm(`確定移除「${cfg.tools[i].t}」？`))return;const id=cfg.tools[i].id;cfg.tools.splice(i,1);saveCfg();const h=getH();delete h[id];localStorage.setItem(K.h,JSON.stringify(h));draw();}
-function bind(id){mode="bind";pid=id;document.getElementById("fp").click();}
-function impFile(){mode="hub";document.getElementById("fp").click();}
-document.getElementById("fp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const txt=ev.target.result;if(mode==="bind"&&pid){try{const h=getH();h[pid]=txt;localStorage.setItem(K.h,JSON.stringify(h));draw();alert("✅ 綁定成功！");}catch{alert("⚠️ 檔案過大無法快取");}}else smartParse(txt,f.name);e.target.value="";};r.readAsText(f,"UTF-8");};
-function run(x){const code=getH()[x.id];if(code){openV(x.t,URL.createObjectURL(new Blob([code],{type:"text/html;charset=utf-8"})));return;}if(x.src){openV(x.t,x.src);return;}if(confirm("尚未綁定檔案，現在選取嗎？"))bind(x.id);}
-function openV(t,u){document.getElementById("vt").textContent=t;document.getElementById("vframe").src=u;document.getElementById("vext").onclick=()=>window.open(u,"_blank");document.getElementById("view").style.display="flex";}
-function clsV(){document.getElementById("view").style.display="none";document.getElementById("vframe").src="about:blank";}
-function dlFile(c,m,e){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:m}));a.download=`Studio_${new Date().toISOString().slice(0,10)}.${e}`;a.click();}
-function doExport(type){const out={_ws_pack:1,title:cfg.title,sub:cfg.sub};if(document.getElementById("ex-ui").checked)out.theme=th;if(document.getElementById("ex-list").checked)out.tools=cfg.tools;if(document.getElementById("ex-code").checked)out.codes=getH();if(document.getElementById("ex-memo").checked)out.memo=m.value;if(type==="txt"){const s=JSON.stringify(out),b=document.getElementById("imp-box");b.value=s;b.select();try{navigator.clipboard.writeText(s);}catch{}alert("📋 代碼已產生並複製！");}else if(type==="json")dlFile(JSON.stringify(out,null,2),"application/json","json");else if(type==="md")dlFile(`# 🧰 ${cfg.title}\n\n`+(out.tools?`## 工具清單\n`+out.tools.map(t=>`- **${t.t}**：${t.d}`).join("\n")+"\n\n":"")+(out.memo?`## 隨手靈感便籤\n${out.memo}`:""),"text/markdown;charset=utf-8","md");else dlFile(`【${cfg.title}】\n`+(out.tools?out.tools.map(t=>`・${t.t}：${t.d}`).join("\n")+"\n\n":"")+(out.memo||""),"text/plain;charset=utf-8","txt");}
-function doImportText(){const r=document.getElementById("imp-box").value.trim();if(!r)return alert("請先貼上內容！");smartParse(r,"貼上內容");document.getElementById("imp-box").value="";}
-function smartParse(raw,src){try{const o=JSON.parse(raw);if(o.theme||o.colors){th=Object.assign({},PRESETS.cream,o.theme||o.colors);saveTh();}if(o._ws_pack||o.tools||o.memo!==undefined){if(o.title)cfg.title=o.title;if(o.sub)cfg.sub=o.sub;if(Array.isArray(o.tools))cfg.tools=confirm("偵測到工具清單！按「確定」合併新增，按「取消」覆蓋還原：")?[...cfg.tools,...o.tools]:o.tools;if(o.codes){const h=Object.assign(getH(),o.codes);localStorage.setItem(K.h,JSON.stringify(h));}if(o.memo!==undefined){m.value=m.value?m.value+"\n"+o.memo:o.memo;localStorage.setItem(K.m,m.value);}saveCfg();draw();closeM("hub");return alert("✅ 封包匯入成功！");}if(o.groups&&o.wikis){const g=o.curGroup||o.groups[0];m.value=(m.value?m.value+"\n\n":"")+`📖 來自百科《${g}》：\n`+(o.wikis[g]||[]).map(w=>`・【${w.name}】${(w.blocks?.[0]?.b||"").slice(0,40)}`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert(`📖 已收入百科《${g}》摘要！`);}if(o.bs||o.book){const b=o.book||o.bs[0];m.value=(m.value?m.value+"\n\n":"")+`📚 來自寫作《${b.n}》：\n`+(b.s||[]).map(s=>`・${s.t}`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert(`📚 已收入《${b.n}》目錄！`);}if(Array.isArray(o.pins)){m.value=(m.value?m.value+"\n\n":"")+`🗺️ 來自地圖：\n`+o.pins.map(p=>`・${p.n}（${p.c||"地標"}）`).join("\n");localStorage.setItem(K.m,m.value);closeM("hub");return alert("🗺️ 已收入地圖地標！");}}catch{}if(raw.includes("<html")||raw.includes("<!DOCTYPE")||raw.includes("<script")){const id="t_"+Date.now(),nm=prompt("偵測到 HTML 工具，請命名：",src.replace(/\.html?$/i,""))||"新工具";cfg.tools.push({id,t:nm,d:"從轉接中心匯入",i:"🧩"});const h=getH();h[id]=raw;localStorage.setItem(K.h,JSON.stringify(h));saveCfg();draw();closeM("hub");return alert(`✅ 已建立並綁定「${nm}」！`);}m.value=m.value?m.value+"\n"+raw:raw;localStorage.setItem(K.m,m.value);closeM("hub");alert("✅ 已追加至隨手便籤！");}
+const K={cfg:"ws_cfg_v6",h:"ws_h2",m:"ws_m1",th:"studio_theme_sync_v1"},P=[
+{bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},
+{bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},
+{bg:"#eef4f0",card:"#f8fbf9",bd:"#c7dfd1",txt:"#2c3e35",sub:"#5c7a6b",ac:"#5a8270",gn:"#3b7a57",inp:"rgba(255,255,255,.75)"},
+{bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}];
+let cfg=JSON.parse(localStorage.getItem(K.cfg)||"null")||{title:"Studio",sub:"by syv mere",tools:[
+{id:"map",t:"Map",d:"世界觀地圖製作器",i:"🗺",src:"map.html"},{id:"write",t:"Write",d:"自由書櫃寫作空間",i:"🖋",src:"write.html"},
+{id:"reader",t:"Reader",d:"輕小說電子書閱讀器",i:"📕",src:"reader.html"},{id:"wiki",t:"Wiki",d:"萬物皆可成詞條",i:"📖",src:"wiki.html"}]};
+let th=JSON.parse(localStorage.getItem(K.th)||"null")||{...P[0]},ei=-1,md="bind",pid=null;
+const svC=()=>localStorage.setItem(K.cfg,JSON.stringify(cfg)),svT=()=>{localStorage.setItem(K.th,JSON.stringify(th));apU()},getH=()=>JSON.parse(localStorage.getItem(K.h)||"{}");
+function apU(){const c={...P[0],...th},r=document.documentElement.style;["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));["bg","card","txt","ac","gn"].forEach(k=>{let e=document.getElementById("c-"+k);if(e)e.value=c[k]});document.getElementById("h-t").textContent=cfg.title;document.getElementById("h-s").textContent=cfg.sub;}
+function draw(){apU();const b=document.getElementById("list"),h=getH();b.innerHTML="";cfg.tools.forEach((x,i)=>{let d=document.createElement("div");d.className="card";d.onclick=()=>run(x);d.innerHTML=`<div class="ico">${x.i?.startsWith("data:")||x.i?.startsWith("http")?`<img src="${x.i}">`:(x.i||"🧰")}</div><div style="flex:1;min-width:0"><b>${x.t}</b><div style="font-size:11.5px;color:var(--sub)">${x.d}</div></div><div class="row" onclick="event.stopPropagation()"><button class="btn" onclick="mv(${i},-1)">↑</button><button class="btn" onclick="editT(${i})">✎</button><button class="btn" style="color:var(--no)" onclick="del(${i})">✕</button></div>`;b.appendChild(d)});}
+const openM=i=>document.getElementById(i).style.display="flex",closeM=i=>document.getElementById(i).style.display="none",preset=n=>{th={...P[n]};svT()},setC=(k,v)=>{th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";svT()};
+function editTitle(){let t=prompt("主標題：",cfg.title);if(t?.trim())cfg.title=t.trim();let s=prompt("副標題：",cfg.sub);if(s!==null)cfg.sub=s.trim();svC();draw()}
+function mv(i,d){let j=i+d;if(j>=0&&j<cfg.tools.length){[cfg.tools[i],cfg.tools[j]]=[cfg.tools[j],cfg.tools[i]];svC();draw()}}
+function editT(i){ei=i;let x=i>=0?cfg.tools[i]:{t:"",d:"",i:"🧰"};document.getElementById("ed-n").value=x.t;document.getElementById("ed-d").value=x.d;document.getElementById("ed-i").value=x.i;openM("ed-m")}
+function pickIco(p){let f=p.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");c.width=96;c.height=96;c.getContext("2d").drawImage(im,0,0,96,96);document.getElementById("ed-i").value=c.toDataURL("image/png")};im.src=e.target.result};r.readAsDataURL(f)}
+function saveT(){let t=document.getElementById("ed-n").value.trim();if(!t)return;let d=document.getElementById("ed-d").value.trim()||"離線工具",i=document.getElementById("ed-i").value.trim()||"🧰";if(ei>=0)Object.assign(cfg.tools[ei],{t,d,i});else{let id="t_"+Date.now();cfg.tools.push({id,t,d,i});if(confirm("選取 HTML 綁定？")){md="bind";pid=id;document.getElementById("fp").click()}}svC();draw();closeM("ed-m")}
+function del(i){if(confirm("移除？")){let h=getH();delete h[cfg.tools[i].id];localStorage.setItem(K.h,JSON.stringify(h));cfg.tools.splice(i,1);svC();draw()}}
+const impFile=()=>{md="hub";document.getElementById("fp").click()};
+document.getElementById("fp").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=v=>{if(md==="bind"&&pid){let h=getH();h[pid]=v.target.result;localStorage.setItem(K.h,JSON.stringify(h));draw()}else smartParse(v.target.result,f.name)};r.readAsText(f,"UTF-8")};
+function run(x){if(x.src){openV(x.t,x.src);return}let c=getH()[x.id];if(c)openV(x.t,URL.createObjectURL(new Blob([c],{type:"text/html;charset=utf-8"})))}
+function openV(t,u){document.getElementById("vt").textContent=t;document.getElementById("vframe").src=u;document.getElementById("vext").onclick=()=>window.open(u,"_blank");document.getElementById("view").style.display="flex"}
+function clsV(){document.getElementById("view").style.display="none";document.getElementById("vframe").src="about:blank"}
+function doExport(tp){let out={_ws_pack:1,title:cfg.title,sub:cfg.sub,theme:th,tools:cfg.tools,memo:m.value},s=JSON.stringify(out);if(tp==="txt"){document.getElementById("imp-box").value=s;navigator.clipboard?.writeText(s);alert("📋 已複製！")}else{let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([tp==="md"?`# ${cfg.title}\n${m.value}`:s],{type:"text/plain"}));a.download=`Studio.${tp}`;a.click()}}
+function doImportText(){let r=document.getElementById("imp-box").value.trim();if(r){smartParse(r,"匯入");document.getElementById("imp-box").value=""}}
+function smartParse(raw,src){try{let o=JSON.parse(raw);if(o.theme){th={...P[0],...o.theme};svT()}if(o.tools){cfg.tools=o.tools;svC();draw()}if(o.memo!==undefined){m.value=o.memo;localStorage.setItem(K.m,m.value)}closeM("hub");return alert("✅ 匯入成功！")}catch{}if(raw.includes("<html")){let id="t_"+Date.now(),nm=prompt("命名：",src)||"新工具";cfg.tools.push({id,t:nm,d:"匯入工具",i:"🧩"});let h=getH();h[id]=raw;localStorage.setItem(K.h,JSON.stringify(h));svC();draw();closeM("hub");return alert("✅ 已建立！")}m.value+=(m.value?"\n":"")+raw;localStorage.setItem(K.m,m.value);closeM("hub");alert("✅ 已加入便籤！")}
 const m=document.getElementById("memo");m.value=localStorage.getItem(K.m)||"";m.oninput=()=>localStorage.setItem(K.m,m.value);
-function clrM(){if(m.value&&confirm("確定清空便籤？")){m.value="";localStorage.removeItem(K.m);}}
-try{localStorage.setItem("_t","1");localStorage.removeItem("_t");document.getElementById("dot").classList.add("ok");}catch{}
+function clrM(){if(m.value&&confirm("清空？")){m.value="";localStorage.removeItem(K.m)}}
+try{localStorage.setItem("_t","1");localStorage.removeItem("_t");document.getElementById("dot").classList.add("ok")}catch{}
+window.addEventListener("message",e=>{if(e.data?.syvPortal){let f=e.data.syvPortal;if(f==="index.html")clsV();else{let t=cfg.tools.find(x=>x.src===f)||{t:f,src:f};openV(t.t,f)}}});
 draw();
-</script>
-</body>
-</html>
+</script></body></html>
