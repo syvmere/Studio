@@ -132,5 +132,6 @@ vp.addEventListener("touchstart",e=>{if(e.touches.length===2){e.preventDefault()
 vp.addEventListener("touchmove",e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);sc=Math.max(1,Math.min(4,pSc*(d/pDist)));updT()}else if(mode===5&&e.touches.length===1){e.preventDefault();addPt(e.touches[0].clientX,e.touches[0].clientY)}else if(pan&&e.touches.length===1){e.preventDefault();tx=stx+(e.touches[0].clientX-sx);ty=sty+(e.touches[0].clientY-sy);updT()}},{passive:false});
 vp.addEventListener("touchend",e=>{if(e.touches.length<2)pan=0;if(curPath){curPath=null;sv()}});
 window.onmousedown=e=>{if(mode===5&&cv.contains(e.target))addPt(e.clientX,e.clientY)};window.onmousemove=e=>{movePin(e.clientX,e.clientY);if(mode===5&&curPath)addPt(e.clientX,e.clientY)};window.onmouseup=()=>{endPin();if(curPath){curPath=null;sv()}};
+window.addEventListener("storage",e=>{if(e.key===TH_KEY&&e.newValue)apUi(JSON.parse(e.newValue))});
 rndLy();rnd();document.getElementById("dot").classList.add("ok");
 </script></body></html>
