@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Reader</title><style>
+﻿<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Read</title><style>
 :root{--bg:#f5f0e6;--cd:#fbf8f3;--tx:#3d352e;--mt:#786c5e;--ac:#8c7355;--gn:#4a7c59;--bd:#dcd2be;--no:#dc2626;--inp:rgba(255,255,255,.72);--fs:17px;--lh:1.95}
 *{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
@@ -20,7 +20,7 @@ body.paged #stage{overflow:hidden;display:flex;flex-direction:column;padding-bot
 .mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;justify-content:center;align-items:center;padding:14px}.bx{background:var(--cd);padding:14px;border-radius:14px;width:100%;max-width:420px;max-height:86dvh;overflow-y:auto;border:1px solid var(--bd)}
 .toc-it{padding:9px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);margin-bottom:6px;cursor:pointer;font-size:14px}.toc-it.act{background:var(--ac);color:#fff;font-weight:700}
 </style></head><body>
-<header><div><div class="title">📕 <span>Reader</span> <span class="dot" id="dot"></span></div><div class="brand">by syv mere</div></div><div style="display:flex;gap:5px"><button id="tocB" class="sub">📑 目錄</button><button id="setB">Aa 設定</button><button id="ptB" class="pri">🚪 任意門</button></div></header>
+<header><div><div class="title">📕 <span>Read</span> <span class="dot" id="dot"></span></div><div class="brand">by syv mere</div></div><div style="display:flex;gap:5px"><button id="tocB" class="sub">📑 目錄</button><button id="setB">Aa 設定</button><button id="ptB" class="pri">🚪 任意門</button></div></header>
 <div class="subbar"><select id="bkSel" style="flex:1;font-weight:700;min-width:0"></select><button id="impB" class="sub">📥 匯入</button><button id="delB">🗑</button></div>
 <div class="tap-zones"><div class="tap-l" id="prevZ"></div><div class="tap-m" id="midZ"></div><div class="tap-r" id="nextZ"></div></div>
 <div id="stage"></div>
@@ -40,8 +40,10 @@ body.paged #stage{overflow:hidden;display:flex;flex-direction:column;padding-bot
 <button id="goWrite" class="pri" style="text-align:left">🖋 用 Write 編輯此書（同步章節位置）</button>
 <button id="goWiki" class="sub" style="text-align:left">📖 推送本書設定集至 Wiki 百科</button>
 <button id="goMap" class="sub" style="text-align:left">🗺 前往 Map 對照世界地圖</button>
-<button id="goStudio" style="text-align:left">🧰 返回 Studio 中控台</button>
-</div></div></div>
+<div style="border-top:1px dashed var(--bd);padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+<button onclick="jumpTool('write.html',null)">🖋 切換 Write</button><button onclick="jumpTool('wiki.html',null)">📖 切換 Wiki</button>
+<button onclick="jumpTool('map.html',null)">🗺 切換 Map</button><button id="goStudio">🧰 返回 Studio</button>
+</div></div></div></div>
 <script>(()=>{
 const $=i=>document.getElementById(i),C=x=>document.createElement(x),WK='nStudioV5',RD='syvmere_reader_v1',TH='studio_theme_sync_v1',BR='studio_bridge_v1',P=[
 {bg:'#f5f0e6',cd:'#fbf8f3',tx:'#3d352e',mt:'#786c5e',ac:'#8c7355',gn:'#4a7c59',bd:'#dcd2be',inp:'rgba(255,255,255,.72)'},
@@ -66,12 +68,12 @@ $('imCode').onclick=()=>{impBook($('tbox').value,'貼上小說');$('impM').style
 $('exHtml').onclick=()=>{let b=curBk();if(!b)return;const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');let h=`<!DOCTYPE html><html><head><meta charset='utf-8'><title>${esc(b.n)}</title><style>body{font-family:sans-serif;background:#f5f0e6;color:#3d352e;line-height:1.95;max-width:660px;margin:0 auto;padding:18px}h1{color:#8c7355}h2{color:#4a7c59}p{text-indent:2em;white-space:pre-wrap}img{max-width:100%}</style></head><body><h1>📕 ${esc(b.n)}</h1>`;(b.s||[]).forEach(x=>{h+=`<h2>${esc(x.t)}</h2>`;(x.c||'').split(/\r?\n/).forEach(l=>{if(l.trim())h+=`<p>${esc(l.trim())}</p>`});if(x.foot)h+=`<img src='${x.foot}'>`});let a=C('a');a.href=URL.createObjectURL(new Blob([h+'</body></html>'],{type:'text/html'}));a.download=b.n+'.html';a.click();$('impM').style.display='none'};
 $('setB').onclick=()=>{$('mdScroll').className=st.paged?'':'pri';$('mdPage').className=st.paged?'pri':'';document.querySelectorAll('.fsz').forEach(k=>k.className='fsz'+(+k.dataset.s===st.fs?' pri':''));$('setM').style.display='flex'};$('setX').onclick=()=>$('setM').style.display='none';
 $('mdScroll').onclick=()=>{st.paged=false;sv();$('setB').click();render()};$('mdPage').onclick=()=>{st.paged=true;st.pg=0;sv();$('setB').click();render()};document.querySelectorAll('.fsz').forEach(k=>k.onclick=()=>{st.fs=+k.dataset.s;sv();$('setB').click();render()});document.querySelectorAll('.thb').forEach(k=>k.onclick=()=>apTh(P[+k.dataset.k]));
-const jumpTool=(f,p)=>{if(p)try{localStorage.setItem(BR,JSON.stringify(p))}catch{}if(window.self!==window.top)window.parent.postMessage({syvPortal:f},'*');else location.href=f};
+window.jumpTool=(f,p)=>{if(f==='reader.html')f='read.html';if(p)try{localStorage.setItem(BR,JSON.stringify(p))}catch{}if(window.self!==window.top)window.parent.postMessage({syvPortal:f},'*');else location.href=f};
 const hasBody=x=>!!((x.c||'').trim()||(x.b||[]).some(k=>(k.c||'').trim()||k.u)||x.foot);
 function prepWikiSync(b){if(!b)return null;let arr=b.l||[],path=[],cats=[],out=[];arr.forEach((x,i)=>{let d=x.d||0;path=path.slice(0,d);path[d]=(x.t||'').trim();let hc=i+1<arr.length&&(arr[i+1].d||0)>d;if(!hasBody(x)&&hc){if(path[d])cats.push(path[d]);return}let pTags=path.slice(0,d).filter(Boolean);pTags.forEach(pt=>{if(!cats.includes(pt))cats.push(pt)});out.push({...x,ls:[...new Set([...pTags,...(x.ls||[])])]})});return{n:b.n,l:out,cats:[...new Set(cats)]}}
 $('ptB').onclick=()=>{$('ptM').style.display='flex'};$('ptX').onclick=()=>$('ptM').style.display='none';
-$('goWrite').onclick=()=>{let b=curBk();if(b&&b._src!=='write'){let w=JSON.parse(localStorage.getItem(WK)||'{"bs":[]}');let nb=JSON.parse(JSON.stringify(b));nb.id='b'+Date.now();delete nb._src;w.bs.push(nb);localStorage.setItem(WK,JSON.stringify(w));st.b=nb.id}jumpTool('write.html',{from:'reader',bookId:st.b,chapId:st.i,mode:st.m})};
-$('goWiki').onclick=()=>jumpTool('wiki.html',{from:'reader',book:prepWikiSync(curBk())});
+$('goWrite').onclick=()=>{let b=curBk();if(b&&b._src!=='write'){let w=JSON.parse(localStorage.getItem(WK)||'{"bs":[]}');let nb=JSON.parse(JSON.stringify(b));nb.id='b'+Date.now();delete nb._src;w.bs.push(nb);localStorage.setItem(WK,JSON.stringify(w));st.b=nb.id}jumpTool('write.html',{from:'read',bookId:st.b,chapId:st.i,mode:st.m})};
+$('goWiki').onclick=()=>jumpTool('wiki.html',{from:'read',book:prepWikiSync(curBk())});
 $('goMap').onclick=()=>jumpTool('map.html',null);$('goStudio').onclick=()=>jumpTool('index.html',null);
 const br=JSON.parse(localStorage.getItem(BR)||'null');if(br){localStorage.removeItem(BR);if(br.bookId)st.b=br.bookId;if(br.chapId)st.i=br.chapId;if(br.mode)st.m=br.mode;st.pg=0}
 try{localStorage.setItem('_rt','1');localStorage.removeItem('_rt');$('dot').classList.add('ok')}catch{}rBooks();render();
