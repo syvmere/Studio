@@ -50,12 +50,13 @@ textarea,input{width:100%;background:var(--inp);color:var(--txt);border:1px soli
 <script>
 const K={cfg:"ws_cfg_v6",h:"ws_h2",m:"ws_m1",th:"studio_theme_sync_v1"},DEF_T=[
 {id:"map",t:"Map",d:"世界觀地圖製作器",i:"🗺",src:"map.html"},{id:"write",t:"Write",d:"自由書櫃寫作空間",i:"🖋",src:"write.html"},
-{id:"reader",t:"Reader",d:"輕小說電子書閱讀器",i:"📕",src:"reader.html"},{id:"wiki",t:"Wiki",d:"萬物皆可成詞條",i:"📖",src:"wiki.html"}],P=[
+{id:"read",t:"Read",d:"電子書閱讀器",i:"📕",src:"read.html"},{id:"wiki",t:"Wiki",d:"萬物皆可成詞條",i:"📖",src:"wiki.html"}],P=[
 {bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},
 {bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},
 {bg:"#eef4f0",card:"#f8fbf9",bd:"#c7dfd1",txt:"#2c3e35",sub:"#5c7a6b",ac:"#5a8270",gn:"#3b7a57",inp:"rgba(255,255,255,.75)"},
 {bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}];
 let cfg=JSON.parse(localStorage.getItem(K.cfg)||"null")||{title:"Studio",sub:"by syv mere",tools:JSON.parse(JSON.stringify(DEF_T))};
+cfg.tools.forEach(x=>{if(x.src==="reader.html")x.src="read.html";if(x.id==="reader")x.id="read"});
 let th=JSON.parse(localStorage.getItem(K.th)||"null")||{...P[0]},ei=-1,md="bind",tmpRaw="";
 const svC=()=>localStorage.setItem(K.cfg,JSON.stringify(cfg)),svT=()=>{localStorage.setItem(K.th,JSON.stringify(th));apU()},getH=()=>JSON.parse(localStorage.getItem(K.h)||"{}"),svH=h=>localStorage.setItem(K.h,JSON.stringify(h));
 function apU(){const c={...P[0],...th},r=document.documentElement.style;["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));["bg","card","txt","ac","gn"].forEach(k=>{let e=document.getElementById("c-"+k);if(e)e.value=c[k]});document.getElementById("h-t").textContent=cfg.title;document.getElementById("h-s").textContent=cfg.sub}
@@ -63,11 +64,11 @@ function draw(){apU();const b=document.getElementById("list"),h=getH();b.innerHT
 const openM=i=>document.getElementById(i).style.display="flex",closeM=i=>document.getElementById(i).style.display="none",preset=n=>{th={...P[n]};svT()},setC=(k,v)=>{th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";svT()};
 function editTitle(){let t=prompt("主標題：",cfg.title);if(t?.trim())cfg.title=t.trim();let s=prompt("副標題：",cfg.sub);if(s!==null)cfg.sub=s.trim();svC();draw()}
 function mv(i,d){let j=i+d;if(j>=0&&j<cfg.tools.length){[cfg.tools[i],cfg.tools[j]]=[cfg.tools[j],cfg.tools[i]];svC();draw()}}
-function updBindUI(){let x=ei>=0?cfg.tools[ei]:null,h=getH(),hasH=!!(tmpRaw||(x&&h[x.id])),def=x&&DEF_T.find(t=>t.id===x.id);document.getElementById("ed-bs").textContent=tmpRaw?"✅ 已載入新 HTML（按儲存生效）":hasH?"📦 目前狀態：已綁定自訂 HTML":(x?.src?`🔗 內建工具（${x.src}）`:"⚪ 尚未綁定 HTML");document.getElementById("ed-clr").style.display=(hasH||def)?"inline-block":"none"}
+function updBindUI(){let x=ei>=0?cfg.tools[ei]:null,h=getH(),hasH=!!(tmpRaw||(x&&h[x.id]));document.getElementById("ed-bs").textContent=tmpRaw?"✅ 已載入新 HTML（按儲存生效）":hasH?"📦 目前狀態：已綁定自訂 HTML":(x?.src?`🔗 內建工具（${x.src}）`:"⚪ 尚未綁定 HTML");document.getElementById("ed-clr").style.display=(hasH||x?.src)?"inline-block":"none"}
 function editT(i){ei=i;tmpRaw="";let x=i>=0?cfg.tools[i]:{t:"",d:"",i:"🧰"};document.getElementById("ed-hd").textContent=i>=0?"✏️ 編輯卡片":"＋ 新增工具卡片";document.getElementById("ed-n").value=x.t;document.getElementById("ed-d").value=x.d;document.getElementById("ed-i").value=x.i;document.getElementById("ed-raw").value="";updBindUI();openM("ed-m")}
 function pickIco(p){let f=p.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");c.width=96;c.height=96;c.getContext("2d").drawImage(im,0,0,96,96);document.getElementById("ed-i").value=c.toDataURL("image/png")};im.src=e.target.result};r.readAsDataURL(f)}
 function bindPick(){md="bind";document.getElementById("fp").value="";document.getElementById("fp").click()}
-function clrBind(){if(!confirm("確定清除此卡片的自訂 HTML 綁定？"))return;tmpRaw="";document.getElementById("ed-raw").value="";if(ei>=0){let x=cfg.tools[ei],h=getH();delete h[x.id];svH(h);let def=DEF_T.find(t=>t.id===x.id);if(def)x.src=def.src;else delete x.src;svC();draw()}updBindUI()}
+function clrBind(){if(!confirm("確定徹底清除此卡片的 HTML 綁定？（清除後將變為未綁定狀態）"))return;tmpRaw="";document.getElementById("ed-raw").value="";if(ei>=0){let x=cfg.tools[ei],h=getH();delete h[x.id];svH(h);delete x.src;svC();draw()}updBindUI()}
 function saveT(){let t=document.getElementById("ed-n").value.trim();if(!t)return alert("請輸入工具名稱！");let d=document.getElementById("ed-d").value.trim()||"離線工具",i=document.getElementById("ed-i").value.trim()||"🧰",raw=document.getElementById("ed-raw").value.trim()||tmpRaw,id=ei>=0?cfg.tools[ei].id:"t_"+Date.now();if(ei>=0)Object.assign(cfg.tools[ei],{t,d,i});else cfg.tools.push({id,t,d,i});if(raw){let h=getH();h[id]=raw;svH(h)}svC();draw();closeM("ed-m")}
 function del(i){if(confirm(`移除「${cfg.tools[i].t}」？`)){let h=getH();delete h[cfg.tools[i].id];svH(h);cfg.tools.splice(i,1);svC();draw()}}
 const impFile=()=>{md="hub";document.getElementById("fp").value="";document.getElementById("fp").click()};
@@ -81,6 +82,6 @@ function smartParse(raw,src){try{let o=JSON.parse(raw);if(o.theme){th={...P[0],.
 const m=document.getElementById("memo");m.value=localStorage.getItem(K.m)||"";m.oninput=()=>localStorage.setItem(K.m,m.value);
 function clrM(){if(m.value&&confirm("清空便籤？")){m.value="";localStorage.removeItem(K.m)}}
 try{localStorage.setItem("_t","1");localStorage.removeItem("_t");document.getElementById("dot").classList.add("ok")}catch{}
-window.addEventListener("message",e=>{if(e.data?.syvPortal){let f=e.data.syvPortal;if(f==="index.html")clsV();else{let t=cfg.tools.find(x=>x.src===f||x.id===f)||{t:f,src:f};run(t)}}});
+window.addEventListener("message",e=>{if(e.data?.syvPortal){let f=e.data.syvPortal==="reader.html"?"read.html":e.data.syvPortal;if(f==="index.html")clsV();else{let t=cfg.tools.find(x=>x.src===f||x.id===f.replace(".html",""))||{t:f,src:f};run(t)}}});
 draw();
 </script></body></html>
