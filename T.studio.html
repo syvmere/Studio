@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>by syv mere</title>
+<style>
+:root{--bg:#f5f0e6;--card:#fbf8f3;--bd:#dcd2be;--txt:#3d352e;--sub:#786c5e;--ac:#8c7355;--gn:#4a7c59;--no:#dc2626;--inp:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding:10px;max-width:540px;margin:0 auto;padding-bottom:64px}
+.shell{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px}
+.top,.row,.c-item,#vbar{display:flex;align-items:center;gap:6px}
+.top,.c-item,#vbar{justify-content:space-between}
+.top{padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:10px}
+.nav{display:flex;gap:6px;margin-bottom:12px}
+.nav a{flex:1;text-align:center;padding:7px 4px;border-radius:10px;border:1px solid var(--bd);background:var(--inp);color:var(--txt);text-decoration:none;font-size:12.5px;font-weight:700}
+.nav a.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--no)}.dot.ok{background:#22c55e}
+.btn{background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 10px;border-radius:10px;font-size:12.5px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
+.btn.sub{background:rgba(140,115,85,.14);color:var(--ac);border-color:var(--ac);font-weight:700}
+.btn.no{color:var(--no);border-color:var(--no);background:rgba(220,38,38,.08)}
+.card{display:flex;align-items:center;gap:10px;background:var(--inp);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.ico{font-size:1.3rem;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.12);border-radius:10px;flex-shrink:0;overflow:hidden}.ico img{width:100%;height:100%;object-fit:cover}
+.tag{font-size:10px;padding:1px 5px;border-radius:5px;background:rgba(220,38,38,.1);color:var(--no);margin-left:5px}
+.add{width:100%;padding:10px;background:rgba(128,128,128,.08);border:1px dashed var(--ac);border-radius:10px;color:var(--ac);font-weight:700;margin:4px 0 14px;cursor:pointer}
+textarea,input{width:100%;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:13px}
+.code{font-family:monospace;font-size:12px;line-height:1.5;min-height:220px}
+.mdl,#view{display:none;position:fixed;inset:0;z-index:90}.mdl{background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:10px}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
+#view{background:var(--bg);z-index:99;flex-direction:column}#vbar{height:46px;background:var(--card);border-bottom:1px solid var(--bd);padding:0 12px}#vframe{flex:1;width:100%;border:none}
+</style></head><body>
+<div class="shell">
+<div class="top">
+<div onclick="editTitle()" style="cursor:pointer"><b style="font-size:17px" id="h-t"></b> <span class="dot" id="dot"></span><div style="font-size:11px;color:var(--sub)" id="h-s">by syv mere</div></div>
+<div class="row"><a class="btn" href="index.html" style="text-decoration:none">🏠</a><button class="btn" onclick="openM('pal')">🎨</button><button class="btn" onclick="openM('hub')">⇄</button><button class="btn pri" onclick="editT(-1)">＋ 新增</button></div>
+</div>
+<div class="nav"><a id="n-story" href="story.html">📖 S.studio</a><a id="n-game" href="game.html">🎮 G.studio</a><a id="n-tool" href="tool.html">🧰 T.studio</a></div>
+<div id="list"></div><button class="add" onclick="editT(-1)">＋ 新增卡片</button><input type="file" id="fp" accept=".html,.htm,.json,.txt,.md" hidden>
+<div class="row" style="justify-content:space-between;margin-bottom:6px"><span style="font-size:12px;color:var(--sub);font-weight:700">📝 隨手靈感便籤</span><div class="row"><button class="btn" style="min-height:28px;padding:3px 7px;font-size:11.5px" onclick="cpM()">📋 複製</button><button class="btn no" style="min-height:28px;padding:3px 7px;font-size:11.5px" onclick="clrM()">清空</button></div></div>
+<textarea id="memo" rows="3" placeholder="隨手記下靈感、大綱或待修細節..."></textarea>
+</div>
+<div class="mdl" id="ed-m" onclick="if(event.target===this)closeM('ed-m')"><div class="mbox">
+<div class="top" style="margin-bottom:8px"><b id="ed-hd">✏️ 編輯與純淨代碼工作台</b><button class="btn" onclick="closeM('ed-m')">✕</button></div>
+<input id="ed-n" placeholder="名稱" style="margin-bottom:6px"><input id="ed-d" placeholder="說明" style="margin-bottom:6px">
+<div class="row" style="margin-bottom:8px"><input id="ed-i" placeholder="Emoji 或圖片網址" style="flex:1"><label class="btn">🖼 選圖<input type="file" accept="image/*" hidden onchange="pickIco(this)"></label></div>
+<div class="row" style="justify-content:space-between;margin-bottom:5px"><span id="ed-bs" style="font-size:12px;color:var(--sub);font-weight:700"></span><button class="btn no" id="ed-clr" style="font-size:11.5px;padding:3px 8px;min-height:28px" onclick="clrBind()">🗑 清除</button></div>
+<textarea id="ed-raw" class="code" placeholder="直接在此寫代碼或貼上接力段（100%原汁原味不截斷）..."></textarea>
+<div class="row" style="margin:6px 0"><button class="btn" style="flex:1" onclick="bindPick()">📂 讀入檔</button><button class="btn" style="flex:1" onclick="dlCode('txt')">📄 匯出.txt</button><button class="btn" style="flex:1" onclick="dlCode('html')">🌐 匯出.html</button></div>
+<button class="btn pri" style="width:100%" onclick="saveT()">💾 儲存並套用</button>
+</div></div>
+<div class="mdl" id="pal" onclick="if(event.target===this)closeM('pal')"><div class="mbox">
+<div class="top" style="margin-bottom:8px"><b>🎨 全站同步調色盤</b><button class="btn" onclick="closeM('pal')">✕</button></div>
+<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="pre(0)">📜 米杏</button><button class="btn" onclick="pre(1)">🌙 深夜</button><button class="btn" onclick="pre(2)">🌿 青瓷</button><button class="btn" onclick="pre(3)">🌸 絳紫</button></div>
+<div class="c-item" style="margin-bottom:6px"><span>大背景</span><input type="color" id="c-bg" onchange="setC('bg',this.value)"></div>
+<div class="c-item" style="margin-bottom:6px"><span>卡片底</span><input type="color" id="c-card" onchange="setC('card',this.value)"></div>
+<div class="c-item" style="margin-bottom:6px"><span>文字色</span><input type="color" id="c-txt" onchange="setC('txt',this.value)"></div>
+<div class="c-item" style="margin-bottom:8px"><span>強調色</span><input type="color" id="c-ac" onchange="setC('ac',this.value)"></div>
+<button class="btn pri" style="width:100%" onclick="closeM('pal')">完成</button>
+</div></div>
+<div class="mdl" id="hub" onclick="if(event.target===this)closeM('hub')"><div class="mbox">
+<div class="top" style="margin-bottom:8px"><b>⇄ 轉接中心（支援 .txt / .html / .json）</b><button class="btn" onclick="closeM('hub')">✕</button></div>
+<textarea id="imp-box" rows="3" style="margin-bottom:6px" placeholder="貼入備份碼、小說TXT、或完整HTML..."></textarea>
+<div class="row" style="margin-bottom:6px"><button class="btn" style="flex:1" onclick="doEx('copy')">📋 複製備份</button><button class="btn pri" style="flex:1" onclick="doImpTxt()">📥 智慧匯入</button></div>
+<div class="row"><button class="btn" style="flex:1" onclick="doEx('json')">💾 .json</button><button class="btn" style="flex:1" onclick="doEx('txt')">📄 .txt</button><button class="btn pri" style="flex:1" onclick="impFile()">📂 讀檔</button></div>
+</div></div>
+<div id="view"><div id="vbar"><button class="btn" onclick="clsV()">← 返回</button><b id="vt"></b><button class="btn" id="vext">↗ 獨立分頁</button></div><iframe id="vframe"></iframe></div>
+<script>
+const APP={id:"tool",title:"T.studio",ico:"🧰"};
+const K={cfg:APP.id+"_cfg",h:APP.id+"_h",m:APP.id+"_m",th:"studio_theme_sync_v1"};
+const P=[{bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},{bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},{bg:"#eef4f0",card:"#f8fbf9",bd:"#c7dfd1",txt:"#2c3e35",sub:"#5c7a6b",ac:"#5a8270",gn:"#3b7a57",inp:"rgba(255,255,255,.75)"},{bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}];
+let cfg=JSON.parse(localStorage.getItem(K.cfg)||"null")||{title:APP.title,sub:"by syv mere",tools:[]},th=JSON.parse(localStorage.getItem(K.th)||"null")||{...P[0]},ei=-1,md="bind",tmpRaw="";
+const svC=()=>localStorage.setItem(K.cfg,JSON.stringify(cfg)),getH=()=>JSON.parse(localStorage.getItem(K.h)||"{}"),svH=h=>localStorage.setItem(K.h,JSON.stringify(h));
+function apU(){const c={...P[0],...th},r=document.documentElement.style;["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));["bg","card","txt","ac"].forEach(k=>{let e=document.getElementById("c-"+k);if(e)e.value=c[k]});document.title=cfg.title+" · by syv mere";document.getElementById("h-t").textContent=APP.ico+" "+cfg.title;document.getElementById("h-s").textContent=cfg.sub;document.getElementById("n-"+APP.id)?.classList.add("on")}
+const svT=()=>{localStorage.setItem(K.th,JSON.stringify(th));apU()},openM=i=>document.getElementById(i).style.display="flex",closeM=i=>document.getElementById(i).style.display="none",pre=n=>{th={...P[n]};svT()},setC=(k,v)=>{th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";svT()};
+function draw(){apU();const b=document.getElementById("list"),h=getH();b.innerHTML=cfg.tools.length?"":`<div style="text-align:center;color:var(--sub);padding:18px;font-size:13px">${APP.ico} 目前是空的，點下方「＋ 新增卡片」開始創作吧！</div>`;cfg.tools.forEach((x,i)=>{let d=document.createElement("div"),ok=!!h[x.id];d.className="card";d.onclick=()=>run(x);d.innerHTML=`<div class="ico">${x.i?.startsWith("data:")||x.i?.startsWith("http")?`<img src="${x.i}">`:(x.i||APP.ico)}</div><div style="flex:1;min-width:0"><b>${x.t}</b>${ok?"":`<span class="tag">空白</span>`}<div style="font-size:11.5px;color:var(--sub)">${x.d}</div></div><div class="row" onclick="event.stopPropagation()"><button class="btn" onclick="mv(${i},-1)">↑</button><button class="btn" onclick="editT(${i})">✎</button><button class="btn" style="color:var(--no)" onclick="del(${i})">✕</button></div>`;b.appendChild(d)})}
+function editTitle(){let t=prompt("標題：",cfg.title);if(t?.trim())cfg.title=t.trim();let s=prompt("副標題：",cfg.sub);if(s!==null)cfg.sub=s.trim();svC();draw()}
+function mv(i,d){let j=i+d;if(j>=0&&j<cfg.tools.length){[cfg.tools[i],cfg.tools[j]]=[cfg.tools[j],cfg.tools[i]];svC();draw()}}
+function editT(i){ei=i;tmpRaw="";let x=i>=0?cfg.tools[i]:{t:"",d:"",i:APP.ico},h=getH(),raw=i>=0?(h[x.id]||""):"";document.getElementById("ed-hd").textContent=i>=0?"✏️ 純淨代碼工作台":"＋ 新增卡片";document.getElementById("ed-n").value=x.t;document.getElementById("ed-d").value=x.d;document.getElementById("ed-i").value=x.i;document.getElementById("ed-raw").value=raw;document.getElementById("ed-bs").textContent=raw?"✅ 已載入內容（可直接修改或匯出）":"⚪ 尚未寫入內容";document.getElementById("ed-clr").style.display=raw?"inline-block":"none";openM("ed-m")}
+function dlCode(ext){let raw=document.getElementById("ed-raw").value;if(!raw.trim())return alert("編輯區目前是空的喔！");let nm=(document.getElementById("ed-n").value.trim()||APP.id)+"."+ext;let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw],{type:"text/plain;charset=utf-8"}));a.download=nm;a.click()}
+function clrBind(){if(!confirm("確定清空此卡片的代碼內容？"))return;document.getElementById("ed-raw").value="";document.getElementById("ed-bs").textContent="⚪ 已清空（按儲存生效）"}
+function pickIco(p){let f=p.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{let im=new Image();im.onload=()=>{let c=document.createElement("canvas");c.width=96;c.height=96;c.getContext("2d").drawImage(im,0,0,96,96);document.getElementById("ed-i").value=c.toDataURL("image/png")};im.src=e.target.result};r.readAsDataURL(f)}
+function bindPick(){md="bind";document.getElementById("fp").value="";document.getElementById("fp").click()}
+function saveT(){let t=document.getElementById("ed-n").value.trim();if(!t)return alert("請輸入名稱！");let d=document.getElementById("ed-d").value.trim()||cfg.title,i=document.getElementById("ed-i").value.trim()||APP.ico,raw=document.getElementById("ed-raw").value,id=ei>=0?cfg.tools[ei].id:APP.id+"_"+Date.now();if(ei>=0)Object.assign(cfg.tools[ei],{t,d,i});else cfg.tools.push({id,t,d,i});let h=getH();if(raw.trim())h[id]=raw;else delete h[id];svH(h);svC();draw();closeM("ed-m")}
+function del(i){if(confirm(`移除「${cfg.tools[i].t}」？`)){let h=getH();delete h[cfg.tools[i].id];svH(h);cfg.tools.splice(i,1);svC();draw()}}
+const impFile=()=>{md="hub";document.getElementById("fp").value="";document.getElementById("fp").click()};
+document.getElementById("fp").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=v=>{if(md==="bind"){document.getElementById("ed-raw").value=v.target.result;document.getElementById("ed-bs").textContent="✅ 已載入檔案（可直接編輯或按儲存）";if(!document.getElementById("ed-n").value.trim())document.getElementById("ed-n").value=f.name.replace(/\.[^.]+$/,"")}else smart(v.target.result,f.name)};r.readAsText(f,"UTF-8")};
+function run(x){let c=getH()[x.id];if(!c)return alert("⚠ 這張卡片還是空的，點「✎」寫入內容或匯入檔案吧！");let html=c.includes("<html")?c:`<!DOCTYPE html><meta charset="utf-8"><body style="background:#f5f0e6;color:#3d352e;font-family:sans-serif;padding:18px;line-height:1.8;white-space:pre-wrap">${c.replace(/</g,"&lt;")}</body>`;openV(x.t,URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"})))}
+function openV(t,u){document.getElementById("vt").textContent=t;document.getElementById("vframe").src=u;document.getElementById("vext").onclick=()=>window.open(u,"_blank");document.getElementById("view").style.display="flex"}
+function clsV(){document.getElementById("view").style.display="none";document.getElementById("vframe").src="about:blank"}
+function doEx(tp){let o={_syv_tab:APP.id,title:cfg.title,sub:cfg.sub,theme:th,tools:cfg.tools,data:getH(),memo:m.value},s=JSON.stringify(o);if(tp==="copy"){document.getElementById("imp-box").value=s;navigator.clipboard?.writeText(s);return alert("📋 已複製完整備份碼！")}let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([tp==="txt"?m.value:s],{type:"text/plain;charset=utf-8"}));a.download=APP.title+(tp==="txt"?"_便籤.txt":"_備份.json");a.click()}
+function doImpTxt(){let r=document.getElementById("imp-box").value.trim();if(r){smart(r,"匯入內容");document.getElementById("imp-box").value=""}}
+function smart(raw,src){try{let o=JSON.parse(raw);if(o.theme){th={...P[0],...o.theme};svT()}if(o.tools){cfg.tools=o.tools;svC()}if(o.data)svH(o.data);if(o.memo!==undefined){m.value=o.memo;localStorage.setItem(K.m,m.value)}draw();closeM("hub");return alert("✅ 備份還原成功！")}catch{}let id=APP.id+"_"+Date.now(),nm=prompt("卡片命名：",src.replace(/\.[^.]+$/,""))||"新項目";cfg.tools.push({id,t:nm,d:cfg.title,i:APP.ico});let h=getH();h[id]=raw;svH(h);svC();draw();closeM("hub");alert("✅ 已匯入並建立卡片！")}
+const m=document.getElementById("memo");m.value=localStorage.getItem(K.m)||"";m.oninput=()=>localStorage.setItem(K.m,m.value);function cpM(){if(m.value){navigator.clipboard?.writeText(m.value);alert("📋 已複製！")}}function clrM(){if(m.value&&confirm("清空便籤？")){m.value="";localStorage.removeItem(K.m)}}
+try{localStorage.setItem("_t","1");localStorage.removeItem("_t");document.getElementById("dot").classList.add("ok")}catch{}window.addEventListener("storage",e=>{if(e.key===K.th&&e.newValue){th=JSON.parse(e.newValue);apU()}});draw();
+</script></body></html>

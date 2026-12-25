@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>by syv mere · 工作室</title>
+<style>
+:root{--bg:#f5f0e6;--card:#fbf8f3;--bd:#dcd2be;--txt:#3d352e;--sub:#786c5e;--ac:#8c7355;--gn:#4a7c59;--inp:rgba(255,255,255,.72)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);padding:12px;max-width:540px;margin:0 auto}
+.shell{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px}
+.top,.row,.c-item{display:flex;align-items:center;gap:8px}
+.top,.c-item{justify-content:space-between}
+.vip{font-size:11px;color:var(--ac);background:rgba(140,115,85,.12);padding:3px 9px;border-radius:12px;font-weight:700}
+.btn{background:var(--card);border:1px solid var(--bd);color:var(--txt);padding:6px 11px;border-radius:10px;font-size:13px;min-height:38px;cursor:pointer}
+.btn.pri{background:var(--gn);color:#fff;border:none;font-weight:700}
+.card{border:1px solid var(--bd);background:rgba(128,128,128,.04);border-radius:14px;padding:12px;margin:12px 0;line-height:1.7;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+.tile{display:flex;align-items:center;gap:12px;background:var(--inp);border:1px solid var(--bd);border-left:5px solid var(--ac);border-radius:14px;padding:14px;text-decoration:none;color:var(--txt)}
+.tile:active{transform:scale(.98)}
+.ico{font-size:1.6rem;width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.12);border-radius:12px;flex-shrink:0}
+.mdl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:14px;z-index:90}
+.mbox{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;width:100%;max-width:400px}
+</style></head><body>
+<div class="shell">
+<div class="top"><div><b style="font-size:18px">✨ by syv mere</b><div class="vip" style="margin-top:4px">👑 VVVIP 工作室名片</div></div><button class="btn" onclick="openM('pal')">🎨 調色盤</button></div>
+<div class="card">因為免費、免註冊，所以每個走進這裡的人都是我們的 <b>VVVIP</b> 💛<br><span style="font-size:12px;color:var(--sub)">100% 離線運作・資料鎖死在本機 localStorage，絕不外傳一字一句。</span></div>
+<div class="grid">
+<a class="tile" href="story.html"><div class="ico">📖</div><div><b style="font-size:15px">S.studio</b><div style="font-size:12px;color:var(--sub)">小說空間 · 自己動手，豐衣足食</div></div></a>
+<a class="tile" href="game.html"><div class="ico">🎮</div><div><b style="font-size:15px">G.studio</b><div style="font-size:12px;color:var(--sub)">遊戲空間 · 自娛娛人</div></div></a>
+<a class="tile" href="tool.html"><div class="ico">🧰</div><div><b style="font-size:15px">T.studio</b><div style="font-size:12px;color:var(--sub)">工具空間 · 自研工具庫</div></div></a>
+</div>
+</div>
+<div class="mdl" id="pal" onclick="if(event.target===this)closeM('pal')"><div class="mbox">
+<div class="top" style="margin-bottom:10px"><b>🎨 全站同步調色盤</b><button class="btn" onclick="closeM('pal')">✕</button></div>
+<div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="pre(0)">📜 米杏</button><button class="btn" onclick="pre(1)">🌙 深夜</button><button class="btn" onclick="pre(2)">🌿 青瓷</button><button class="btn" onclick="pre(3)">🌸 絳紫</button></div>
+<div class="c-item" style="margin-bottom:6px"><span>大背景</span><input type="color" id="c-bg" onchange="setC('bg',this.value)"></div>
+<div class="c-item" style="margin-bottom:6px"><span>卡片底</span><input type="color" id="c-card" onchange="setC('card',this.value)"></div>
+<div class="c-item" style="margin-bottom:6px"><span>文字色</span><input type="color" id="c-txt" onchange="setC('txt',this.value)"></div>
+<div class="c-item" style="margin-bottom:8px"><span>強調色</span><input type="color" id="c-ac" onchange="setC('ac',this.value)"></div>
+<button class="btn pri" style="width:100%" onclick="closeM('pal')">完成</button>
+</div></div>
+<script>
+const K="studio_theme_sync_v1",P=[{bg:"#f5f0e6",card:"#fbf8f3",bd:"#dcd2be",txt:"#3d352e",sub:"#786c5e",ac:"#8c7355",gn:"#4a7c59",inp:"rgba(255,255,255,.72)"},{bg:"#18181b",card:"#242429",bd:"#3f3f46",txt:"#f4f4f5",sub:"#a1a1aa",ac:"#b08968",gn:"#52b788",inp:"rgba(0,0,0,.35)"},{bg:"#eef4f0",card:"#f8fbf9",bd:"#c7dfd1",txt:"#2c3e35",sub:"#5c7a6b",ac:"#5a8270",gn:"#3b7a57",inp:"rgba(255,255,255,.75)"},{bg:"#f6eef2",card:"#fcf8fa",bd:"#dfc9d3",txt:"#422d37",sub:"#7d5a6a",ac:"#9e6b82",gn:"#7a4960",inp:"rgba(255,255,255,.75)"}];
+let th=JSON.parse(localStorage.getItem(K)||"null")||{...P[0]};
+const openM=i=>document.getElementById(i).style.display="flex",closeM=i=>document.getElementById(i).style.display="none";
+function ap(){const c={...P[0],...th},r=document.documentElement.style;["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));["bg","card","txt","ac"].forEach(k=>{let e=document.getElementById("c-"+k);if(e)e.value=c[k]})}
+const sv=()=>{localStorage.setItem(K,JSON.stringify(th));ap()},pre=n=>{th={...P[n]};sv()},setC=(k,v)=>{th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";sv()};
+window.addEventListener("storage",e=>{if(e.key===K&&e.newValue){th=JSON.parse(e.newValue);ap()}});ap();
+</script></body></html>
