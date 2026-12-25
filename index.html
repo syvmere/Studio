@@ -23,7 +23,7 @@ body{background:var(--bg);color:var(--txt);padding:12px;max-width:540px;margin:0
 .mbox{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;width:100%;max-width:400px}
 </style></head><body>
 <div class="shell">
-<div class="top"><div><b style="font-size:18px">✨ by syv mere</b><div class="vip" style="margin-top:4px">👑 VVVIP 工作室名片</div></div><button class="btn" onclick="openM('pal')">🎨 調色盤</button></div>
+<div class="top"><div><b style="font-size:18px">✨ by syv mere</b><div class="vip" style="margin-top:4px">👑 VVVIP 工作室名片</div></div><div class="row"><button class="btn" onclick="openM('hub')">📦 總備份</button><button class="btn" onclick="openM('pal')">🎨</button></div></div>
 <div class="card">因為免費、免註冊，所以每個走進這裡的人都是我們的 <b>VVVIP</b> 💛<br><span style="font-size:12px;color:var(--sub)">100% 離線運作・資料鎖死在本機 localStorage，絕不外傳一字一句。</span></div>
 <div class="grid">
 <a class="tile" href="story.html"><div class="ico">📖</div><div><b style="font-size:15px">S.studio</b><div style="font-size:12px;color:var(--sub)">小說空間 · 自己動手，豐衣足食</div></div></a>
@@ -31,6 +31,13 @@ body{background:var(--bg);color:var(--txt);padding:12px;max-width:540px;margin:0
 <a class="tile" href="tool.html"><div class="ico">🧰</div><div><b style="font-size:15px">T.studio</b><div style="font-size:12px;color:var(--sub)">工具空間 · 自研工具庫</div></div></a>
 </div>
 </div>
+<div class="mdl" id="hub" onclick="if(event.target===this)closeM('hub')"><div class="mbox">
+<div class="top" style="margin-bottom:8px"><b>📦 家族三館總備份（S+G+T）</b><button class="btn" onclick="closeM('hub')">✕</button></div>
+<input type="file" id="fp" accept=".json,.txt" hidden onchange="pickAll(this)">
+<textarea id="imp-box" rows="3" style="width:100%;background:var(--inp);color:var(--txt);border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:6px" placeholder="貼入家族總備份 JSON，或直接點下方「📂 讀檔」..."></textarea>
+<div class="row" style="margin-bottom:6px"><button class="btn" style="flex:1" onclick="exAll('copy')">📋 複製總碼</button><button class="btn" style="flex:1" onclick="exAll('json')">💾 下載總包</button></div>
+<div class="row"><button class="btn" style="flex:1" onclick="document.getElementById('fp').click()">📂 讀檔還原</button><button class="btn pri" style="flex:1" onclick="imAll()">📥 貼字還原</button></div>
+</div></div>
 <div class="mdl" id="pal" onclick="if(event.target===this)closeM('pal')"><div class="mbox">
 <div class="top" style="margin-bottom:10px"><b>🎨 全站同步調色盤</b><button class="btn" onclick="closeM('pal')">✕</button></div>
 <div class="row" style="margin-bottom:10px;flex-wrap:wrap"><button class="btn" onclick="pre(0)">📜 米杏</button><button class="btn" onclick="pre(1)">🌙 深夜</button><button class="btn" onclick="pre(2)">🌿 青瓷</button><button class="btn" onclick="pre(3)">🌸 絳紫</button></div>
@@ -47,4 +54,7 @@ const openM=i=>document.getElementById(i).style.display="flex",closeM=i=>documen
 function ap(){const c={...P[0],...th},r=document.documentElement.style;["bg","card","bd","txt","sub","ac","gn","inp"].forEach(k=>r.setProperty("--"+k,c[k]));["bg","card","txt","ac"].forEach(k=>{let e=document.getElementById("c-"+k);if(e)e.value=c[k]})}
 const sv=()=>{localStorage.setItem(K,JSON.stringify(th));ap()},pre=n=>{th={...P[n]};sv()},setC=(k,v)=>{th[k]=v;if(k==="bg")th.inp=parseInt(v.slice(1),16)<0x888888?"rgba(0,0,0,.35)":"rgba(255,255,255,.72)";sv()};
 window.addEventListener("storage",e=>{if(e.key===K&&e.newValue){th=JSON.parse(e.newValue);ap()}});ap();
+function exAll(tp){let o={_syv_family:1,theme:th};["story","game","tool"].forEach(k=>o[k]={cfg:localStorage.getItem(k+"_cfg"),h:localStorage.getItem(k+"_h"),m:localStorage.getItem(k+"_m")});let s=JSON.stringify(o);if(tp==="copy"){document.getElementById("imp-box").value=s;navigator.clipboard?.writeText(s);return alert("📋 已複製三館總備份碼！")}let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"application/json;charset=utf-8"}));a.download="by_syv_mere_三館總備份.json";a.click()}
+function pickAll(p){let f=p.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{document.getElementById("imp-box").value=e.target.result;imAll();p.value=""};r.readAsText(f,"UTF-8")}
+function imAll(){try{let o=JSON.parse(document.getElementById("imp-box").value.trim());if(!o._syv_family)return alert("⚠ 這不是三館總備份格式喔！");if(o.theme){th={...P[0],...o.theme};sv()}["story","game","tool"].forEach(k=>{if(o[k]){if(o[k].cfg)localStorage.setItem(k+"_cfg",o[k].cfg);if(o[k].h)localStorage.setItem(k+"_h",o[k].h);if(o[k].m!==null)localStorage.setItem(k+"_m",o[k].m)}});document.getElementById("imp-box").value="";closeM("hub");alert("✅ 家族三館資料已全部還原！")}catch{alert("⚠ 格式錯誤，請貼入完整總備份 JSON")}}
 </script></body></html>
