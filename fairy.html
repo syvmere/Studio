@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>花籃裡的妖精</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+body{height:100dvh;overflow:hidden;font-family:sans-serif;background:#8ab096;color:#4a3b2c}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:fixed;top:0;left:0;right:0;padding:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.stats{background:rgba(247,242,231,.92);border:1.5px solid #cbb894;border-radius:12px;padding:6px 9px;display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:10.5px;font-weight:bold}
+.bar{width:34px;height:6px;background:#dfd2bc;border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin:0 2px}
+.fill{display:block;height:100%;transition:width .15s}
+.topBtns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:132px;pointer-events:auto}
+.cbtn{width:36px;height:36px;border-radius:50%;background:rgba(247,242,231,.92);border:1.5px solid #cbb894;color:#4a3b2c;font-size:14px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.msg{position:fixed;top:68px;left:50%;transform:translateX(-50%);width:86%;background:rgba(247,242,231,.96);border:1.5px solid #cbb894;border-radius:12px;padding:7px 12px;font-size:12.5px;text-align:center;display:none;z-index:8}
+.pad{position:fixed;bottom:16px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:5}
+.joy{width:110px;height:110px;border-radius:50%;background:rgba(247,242,231,.42);border:2px solid rgba(203,184,148,.85);position:relative;touch-action:none;pointer-events:auto}
+.stick{width:40px;height:40px;border-radius:50%;background:#d9c5a0;border:2px solid #8c7554;position:absolute;top:33px;left:33px;pointer-events:none}
+.acts{position:relative;width:150px;height:150px;pointer-events:auto}
+.act{position:absolute;width:52px;height:52px;border-radius:50%;background:rgba(247,242,231,.92);border:2px solid #b89f74;color:#4a3b2c;font-weight:bold;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;touch-action:none}
+.act:active,.cbtn:active,.act.on{transform:scale(.92);background:#dfd2bc}
+.aX{top:0;left:49px}.aY{top:49px;left:0}.aA{top:49px;right:0;background:rgba(235,216,180,.95)}.aB{bottom:0;left:49px}
+.modal{position:fixed;inset:0;background:rgba(58,48,36,.65);display:none;align-items:center;justify-content:center;padding:10px;z-index:20}
+.book{width:100%;max-width:410px;height:84dvh;background:#f7f2e7;border:2px solid #b89f74;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.bTop{padding:8px 10px;background:#efe6d5;border-bottom:1.5px solid #dfd2bc;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.bTabs{display:flex;gap:3px;overflow-x:auto}
+.bTab{padding:5px 7px;border:none;border-radius:8px;background:transparent;font-weight:bold;color:#7a6852;font-size:11px;white-space:nowrap}
+.bTab.on{background:#cbb894;color:#fff}
+.bMain{flex:1;display:flex;overflow:hidden;padding:10px;gap:8px}
+.grid{width:55%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;overflow-y:auto;padding-right:2px}
+.slot{aspect-ratio:1;background:#efe6d5;border:1.5px solid #d5c5a8;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;position:relative}
+.slot.sel{border:2px solid #c96a5b;background:#fffdf8}
+.slot small{position:absolute;bottom:2px;right:4px;font-size:9px;font-weight:bold}
+.slot .tag{position:absolute;top:2px;left:4px;font-size:8.5px;background:#cbb894;color:#fff;padding:0 3px;border-radius:4px}
+.side{width:45%;display:flex;flex-direction:column;gap:6px;overflow-y:auto}
+.prev{min-height:92px;background:#e8dec8;border:1.5px solid #cbb894;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.info{background:#efe6d5;border:1.5px solid #cbb894;border-radius:12px;padding:7px 8px;font-size:11px;line-height:1.4;flex:1}
+.sbtn{background:#d9c5a0;color:#4a3b2c;border:none;border-radius:8px;padding:6px 8px;font-weight:bold;font-size:11px;width:100%;margin-top:4px}
+.qRow{background:#efe6d5;border:1.5px solid #d5c5a8;border-radius:10px;padding:7px 8px;margin-bottom:6px;position:relative;font-size:11px}
+.qRow.sel{border:2px solid #c96a5b;background:#fffdf8}
+.stamp{position:absolute;right:6px;top:50%;transform:translateY(-50%) rotate(-12deg);border:2px solid #d49b27;color:#d49b27;font-weight:900;font-size:9px;padding:1px 4px;border-radius:4px}
+.dlg{position:fixed;bottom:176px;left:50%;transform:translateX(-50%);width:90%;max-width:390px;background:rgba(247,242,231,.96);border:2px solid #b89f74;border-radius:14px;padding:10px 12px;display:none;z-index:12}
+.dlgName{font-weight:bold;color:#8c583a;font-size:12px;margin-bottom:4px}
+.dlgBtns{display:flex;gap:6px;margin-top:8px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud"><div class="stats">
+<div>❤️<span class="bar"><i id="bHp" class="fill" style="background:#e06c75"></i></span><span id="tHp">100</span></div>
+<div>✨<span class="bar"><i id="bMp" class="fill" style="background:#61afef"></i></span><span id="tMp">100</span></div>
+<div>⚡<span class="bar"><i id="bSp" class="fill" style="background:#e5c07b"></i></span><span id="tSp">100</span></div>
+<div>🌙<span class="bar"><i id="bSn" class="fill" style="background:#c678dd"></i></span><span id="tSn">100</span></div>
+<div style="grid-column:1/-1;border-top:1px solid #dfd2bc;padding-top:2px;display:flex;justify-content:space-between">
+<span>🪙奧斯汀幣:<b id="tAu">0</b></span><span>✦薩岡星幣:<b id="tSg">0</b></span>
+</div></div><div class="topBtns">
+<button class="cbtn" onclick="cycleCam()">👁</button><button class="cbtn" onclick="zoomCam(0.2)">➕</button>
+<button class="cbtn" onclick="zoomCam(-0.2)">➖</button><button class="cbtn" onclick="snap()">📷</button><button class="cbtn" onclick="openMenu()">⏸</button>
+</div></div>
+<div id="msg" class="msg"></div>
+<div id="dlg" class="dlg"><div id="dlgName" class="dlgName"></div>
+<div id="dlgTxt" style="font-size:12px;line-height:1.45"></div><div id="dlgBtns" class="dlgBtns"></div></div>
+<div class="pad"><div id="joy" class="joy"><div id="stick" class="stick"></div></div><div class="acts">
+<button id="btnX" class="act aX" onpointerdown="doFly()" onpointerup="endFly()">X<br>跳躍滑翔</button>
+<button id="btnY" class="act aY" onpointerdown="startY()" onpointerup="endY()">Y<br>攻防盾反</button>
+<button id="btnA" class="act aA" onclick="doAct()">A<br>互動對話</button>
+<button id="btnB" class="act aB" onclick="doDodge()">B<br>方向閃避</button>
+</div></div>
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="book"><div class="bTop">
+<div id="bTabs" class="bTabs"></div><button class="sbtn" style="width:auto;margin:0" onclick="closeModal()">✕</button></div>
+<div id="bMain" class="bMain"></div></div></div>
+<script>
+window.onerror=(m,u,l)=>alert('錯誤：'+m+' 行：'+l);
+const KEY='syvmere_fairy_demo';
+const cv=document.getElementById('cv');
+const ctx=cv.getContext('2d');
+const ROSTER={
+oc:{name:'旅人',color:'#d9826c',hair:'#5c4033',spd:2.6,atk:28,wpn:'wood_sw',shd:'buckler',desc:'自創旅人化身，攻守平衡可舉盾彈反'},
+iris:{name:'小希-艾莉絲',color:'#5b9a68',hair:'#d4af37',spd:3.1,atk:24,wpn:'herb_spear',shd:'cloak_shd',desc:'變裝採集工，擅長草藥與防風披風格擋'},
+leon:{name:'雷恩',color:'#c95b4b',hair:'#8b5a2b',spd:2.5,atk:52,wpn:'holy_cleaver',shd:'iron_guard',desc:'菜刀聖劍勇者，揮劍反彈威力最強'},
+lumi:{name:'露米',color:'#e6b84c',hair:'#fff8dc',spd:2.9,atk:22,wpn:'light_orb',shd:'fairy_veil',desc:'光之妖精，自帶微光翅膀與幻術護盾'}
+};
+const EQUIPS={
+holy_cleaver:{t:'wpn',sub:'揮砍',ico:'⚔',name:'生鏽菜刀聖劍',atk:25,only:'leon',desc:'僅雷恩可拔出的傳說聖劍，能反彈瘴氣球'},
+light_orb:{t:'wpn',sub:'光術',ico:'✨',name:'光之法球',atk:20,only:'lumi',desc:'露米凝聚晨光而成的法球，能淨化周圍瘴氣'},
+wood_sw:{t:'wpn',sub:'揮砍',ico:'🪵',name:'旅人木劍',atk:12,desc:'初出茅廬旅人常用的練習木劍'},
+wood_hammer:{t:'wpn',sub:'打擊',ico:'🔨',name:'木製訓練錘',atk:16,desc:'敲擊箱子與硬殼最順手的重錘'},
+herb_spear:{t:'wpn',sub:'突刺',ico:'🔱',name:'採集小短槍',atk:15,desc:'攻擊距離較長的輕便突刺長槍'},
+steel_sw:{t:'wpn',sub:'揮砍',ico:'⚔',name:'泰戈爾精鋼劍',atk:24,desc:'西方工匠聯邦鍛造的銳利長劍'},
+hunt_bow:{t:'bow',sub:'弓箭',ico:'🏹',name:'旅人短弓',atk:45,desc:'遠距瞄準獵物一箭必殺，避免讓動物受苦'}
+};
+Object.assign(EQUIPS,{
+buckler:{t:'shd',sub:'盾牌',ico:'盾',name:'旅人圓盾',def:18,desc:'木框鑲鐵的輕便圓盾，抓準時機可盾反'},
+cloak_shd:{t:'shd',sub:'盾牌',ico:'衣',name:'防風採集斗篷',def:15,desc:'小希隱藏金髮的深色斗篷，可卸開彈幕'},
+iron_guard:{t:'shd',sub:'盾牌',ico:'🔰',name:'聖劍橫格姿態',def:24,desc:'雷恩直接用寬厚菜刀聖劍當盾牌格擋'},
+fairy_veil:{t:'shd',sub:'盾牌',ico:'羽',name:'光之幻術紗',def:20,desc:'露米以光之血脈編織的半透明護盾'},
+top_linen:{t:'top',sub:'上衣',ico:'👕',name:'亞麻旅人襯衫',col:'#e8dcc4',desc:'透氣舒適的日常亞麻上衣'},
+bot_pants:{t:'bot',sub:'下裝',ico:'👖',name:'耐磨冒險長褲',col:'#7d6b5d',desc:'適合在草坡奔跑的暖棕長褲'},
+shoe_boots:{t:'shoe',sub:'鞋襪',ico:'👢',name:'舊皮革短靴',col:'#5c4033',desc:'走過無數草原小徑的軟皮短靴'},
+suit_fairy:{t:'suit',sub:'套裝',ico:'👗',name:'森之花籃禮服',col:'#76a87e',desc:'連身套裝(穿戴時會自動覆蓋上中下三格衣物)'}
+});
+const ITEMS={
+grass:{cat:'mat',ico:'🌿',name:'翠綠甘草',hp:15,mp:5,sp:10,sn:5,desc:'草原隨處可見的清甜野草'},
+mint:{cat:'mat',ico:'🍃',name:'寧神薄荷',hp:5,mp:15,sp:5,sn:20,desc:'散發涼意的安神香草'},
+fruit:{cat:'mat',ico:'🍎',name:'清甜野果',hp:20,mp:10,sp:15,sn:10,desc:'輕搖草原小樹掉落的鮮甜果實'},
+meat:{cat:'mat',ico:'🍖',name:'鮮嫩野味肉',hp:30,mp:0,sp:25,sn:0,desc:'獵物留下的珍貴食材，入鍋燉煮最能補充體力'},
+dust:{cat:'mat',ico:'✨',name:'淨化星塵',hp:5,mp:25,sp:5,sn:25,desc:'淨化米悠凜掉落的微光結晶，適合調配魔藥'},
+stew:{cat:'food',ico:'🍲',name:'暖心百草燉',hp:65,mp:15,sp:65,sn:15,desc:'營火鍋熬煮的暖胃草湯，主補愛心與體力'},
+roast:{cat:'food',ico:'🥘',name:'香煎野味果肉',hp:90,mp:10,sp:85,sn:20,desc:'鮮肉與野果慢火炙烤的料理，大幅恢復愛心體力'},
+potion_sn:{cat:'pot',ico:'🧪',name:'清涼安神魔藥',hp:10,mp:45,sp:10,sn:80,desc:'寧神薄荷調配的魔藥，能立刻安撫恐慌狀態'},
+potion_mp:{cat:'pot',ico:'瓶',name:'星塵盈滿靈藥',hp:15,mp:85,sp:15,sn:45,desc:'淨化星塵萃取的魔藥，大幅補充魔力與精神'},
+dubious:{cat:'food',ico:'🍛',name:'微妙暗黑燉菜',hp:10,mp:0,sp:10,sn:-10,desc:'奇怪材料混煮的料理……勉強能填飽肚子'}
+};
+const GODS={
+siren:{ico:'✨',name:'未知神祇的眷顧',desc:'空中滑翔不消耗魔力且能緩緩上升，收翼可快速緩降'},
+philos:{ico:'🔶',name:'未知聖獸的恩典',desc:'純粹微光守護心靈，隨時間緩慢恢復精神並減輕衝擊'}
+};
+const PUZZLES=[
+{id:'p1',t:'序章·晨霧草原的微光',clue:'線索：在草原採集第一株草藥或輕搖小樹',txt:'S.E.1000魔王甦醒後，新市鎮與觀天之塔在中央平原拔地而起，成為旅人與冒險者眺望四方異象的起點。'},
+{id:'p2',t:'記憶·狂想之巔的迴響',clue:'線索：淨化一隻野生米悠凜並拾取薩岡星幣',txt:'古代先賢完成「狂想之巔」那刻現世的神秘魔物「米悠凜」，體內竟殘留著與空島「薩岡」同源的星幣微光。'},
+{id:'p3',t:'試煉·正六角柱的空間裂縫',clue:'線索：走進東方正六角柱型神廟並通過試煉',txt:'空島二姐塞爾薇在大陸各地開出空間裂縫，只為考驗聖劍持有者，讓玉石刻痕逐步覺醒。'},
+{id:'p4',t:'隱藏·力竭後的藥草溫度',clue:'線索：在旅途中愛心耗盡力竭昏倒一次',txt:'即便在最狼狽力竭的時刻，這片大陸依然有溫柔的人替你點亮一盞燈、熬煮一碗熱騰騰的安神藥湯。'}
+];
+let S=(()=>{try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;}})()||{
+hero:'oc',ocName:'',ocColor:'#d9826c',x:0,y:170,z:0,vz:0,dir:-1.57,yaw:0,zoom:1,camMode:0,
+hp:100,mp:100,sp:100,sn:100,mHp:100,mMp:100,mSp:100,mSn:100,au:0,sg:0,glide:false,shrine:0,
+gods:{siren:false,philos:false},godOn:{siren:false,philos:false},puz:{p1:false,p2:false,p3:false,p4:false},
+bag:{grass:2,mint:1,fruit:1,meat:0,dust:0,stew:0,roast:0,potion_sn:0,potion_mp:0,dubious:0},hold:[],
+eq:{oc:{wpn:'wood_sw',bow:'hunt_bow',shd:'buckler',top:'top_linen',bot:'bot_pants',shoe:'shoe_boots',suit:''},
+iris:{wpn:'herb_spear',bow:'hunt_bow',shd:'cloak_shd',top:'top_linen',bot:'bot_pants',shoe:'shoe_boots',suit:''},
+leon:{wpn:'holy_cleaver',bow:'hunt_bow',shd:'iron_guard',top:'top_linen',bot:'bot_pants',shoe:'shoe_boots',suit:''},
+lumi:{wpn:'light_orb',bow:'hunt_bow',shd:'fairy_veil',top:'',bot:'',shoe:'',suit:'suit_fairy'}},
+quests:[{id:'q1',t:'觀天之塔的氣象委託',npc:'瑪琪院長',loc:'新市鎮郊外',desc:'幫5歲的瑪琪院長採集「寧神薄荷」或通過東方六角神廟試煉。',done:false,got:false},
+{id:'q2',t:'溫柔的草原淨化',npc:'公會偵察兵',loc:'晨霧草原',desc:'淨化野生米悠凜(若進行打獵，請務必用弓箭一擊必殺以免精神下降)。',done:false,got:false}],restDone:false};
+let joy={x:0,y:0},joyId=null,dashT=0,atkT=0,guard=false,parryT=0,slowT=0,msgT=null,paused=false,shots=[],tab='bag';
+let eqSub='wpn',selKey='grass',selQ='q1',selP='p1',pts=new Map(),pinchD=0;
+let objs=[{t:'npc',id:'maggie',name:'瑪琪院長(5歲)',x:-45,y:115},{t:'npc',id:'scout',name:'公會偵察兵',x:75,y:135},
+{t:'pot',name:'石頭營火料理鍋',x:35,y:105},{t:'tower',x:0,y:-240},{t:'shrine',x:175,y:20,lit:false},
+{t:'chest',x:-165,y:140,got:false},{t:'grass',k:'grass',x:-65,y:150,got:false},{t:'grass',k:'mint',x:85,y:85,got:false},
+{t:'grass',k:'grass',x:145,y:145,got:false},{t:'tree',x:-140,y:-50,s:1.1,cd:0},{t:'tree',x:-195,y:75,s:.95,cd:0},
+{t:'tree',x:205,y:-75,s:1.15,cd:0},{t:'tree',x:115,y:-150,s:.9,cd:0},{t:'tree',x:-95,y:-160,s:1,cd:0}];
+let mobs=[{x:95,y:10,hp:60,cd:95,pure:false},{x:-135,y:90,hp:60,cd:135,pure:false}];
+let animals=[{x:-110,y:-20,hp:35,max:35,vx:.4,vy:0,cd:60,dead:false},{x:140,y:-110,hp:35,max:35,vx:-.4,vy:0,cd:80,dead:false}];
+let motes=Array.from({length:28},()=>({x:(Math.random()-.5)*700,y:(Math.random()-.5)*700,z:10+Math.random()*90,p:Math.random()*6.28}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+function say(t){const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',2800);}
+function unlockPuz(id){if(!S.puz[id]){S.puz[id]=true;const p=PUZZLES.find(x=>x.id===id);say('🧩 解鎖記憶拼圖：【'+p.t+'】！');save();}}
+function cycleCam(){S.camMode=(S.camMode+1)%3;say('👁 切換視角：'+['第三人稱跟隨','第一人稱沉浸','高空俯視探索'][S.camMode]);save();}
+function zoomCam(d){S.zoom=Math.max(0.65,Math.min(1.75,+(S.zoom+d).toFixed(2)));say('🔍 鏡頭縮放：'+Math.round(S.zoom*100)+'%');}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const a=[...pts.values()];pinchD=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),dx=e.clientX-p.x;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){S.yaw-=dx*0.008;if(S.camMode===1)S.dir=S.yaw-1.57;}else if(pts.size===2){const a=[...pts.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchD>0)S.zoom=Math.max(0.65,Math.min(1.75,S.zoom+(d-pinchD)*0.004));pinchD=d;}});
+const endCv=e=>{pts.delete(e.pointerId);if(pts.size<2)pinchD=0;};
+cv.addEventListener('pointerup',endCv);cv.addEventListener('pointercancel',endCv);
+const jBox=document.getElementById('joy'),stk=document.getElementById('stick');
+function moveJoy(e){const r=jBox.getBoundingClientRect();let dx=e.clientX-(r.left+55),dy=e.clientY-(r.top+55),d=Math.hypot(dx,dy);if(d>34){dx=dx/d*34;dy=dy/d*34;}stk.style.transform='translate('+dx+'px,'+dy+'px)';joy.x=dx/34;joy.y=dy/34;if(d>6)S.dir=Math.atan2(dy,dx)+S.yaw;}
+jBox.addEventListener('pointerdown',e=>{e.stopPropagation();joyId=e.pointerId;jBox.setPointerCapture(e.pointerId);moveJoy(e);});
+jBox.addEventListener('pointermove',e=>{if(e.pointerId===joyId)moveJoy(e);});
+const endJoy=e=>{if(e.pointerId===joyId){joyId=null;stk.style.transform='';joy={x:0,y:0};}};
+jBox.addEventListener('pointerup',endJoy);jBox.addEventListener('pointercancel',endJoy);
+function doFly(){if(S.sn<=0)return say('😱 恐慌失神中，無法張開光翼！');if(S.z>2){if(!S.godOn.siren&&S.mp<6)return say('✨ 魔力不足，無法維持滑翔！');S.glide=true;S.vz=S.godOn.siren?2.8:(S.mp-=6,2.2);return;}if(S.sp<10)return say('⚡ 體力不足，先喘口氣！');S.sp-=10;S.vz=4.6;S.glide=true;}
+const endFly=()=>{S.glide=false;};
+function doDodge(){if(S.sn<=0)return say('😱 恐慌失神中，雙腿發軟無法閃避！');if(S.z>0&&S.godOn.siren){S.z=Math.max(0,S.z-18);S.vz=-2;return say('✨ 未知神祇的眷顧·收翼緩降');}if(S.sp<12)return say('⚡ 體力不夠閃避！');S.sp-=12;dashT=12;if(Math.hypot(joy.x,joy.y)>0.2){S.dir=Math.atan2(joy.y,joy.x)+S.yaw;say('💨 精準方向側跳！');}else{S.dir=S.yaw+1.57;say('🤸 俐落後空翻！');}}
+function startY(){if(S.sn<=0)return say('😱 恐慌失神中，無法舉盾防禦！');guard=true;parryT=9;document.getElementById('btnY').classList.add('on');}
+function endY(){if(!guard)return;guard=false;document.getElementById('btnY').classList.remove('on');if(parryT>0)doAttack();}
+function doAttack(){if(S.sn<=0)return say('😱 恐慌失神中，雙手顫抖無法攻擊！');if(S.sp<6)return say('⚡ 體力不足！');S.sp-=6;atkT=10;
+const w=EQUIPS[S.eq[S.hero].wpn],rng=w.sub==='突刺'?62:48,hAtk=ROSTER[S.hero].atk+w.atk,dmg=Math.round(hAtk*(slowT>0?1.7:1));
+shots.forEach(b=>{if(!b.ref&&Math.hypot(b.x-S.x,b.y-S.y)<54){b.ref=true;b.vx*=-1.7;b.vy*=-1.7;say(S.hero==='leon'?'🍳 聖劍乒乓完美反彈！':'🛡️ 抓準時機完美盾反！');}});
+mobs.forEach(m=>{if(!m.pure&&Math.hypot(m.x-S.x,m.y-S.y)<rng){m.hp-=dmg;if(m.hp<=0){m.pure=true;S.quests[1].done=true;objs.push({t:'drop',sg:15,k:'dust',x:m.x,y:m.y,got:false});say('✨ 淨化成功！地上掉落了薩岡星幣與淨化星塵！');save();}}});
+animals.forEach(a=>{if(!a.dead&&Math.hypot(a.x-S.x,a.y-S.y)<rng+20){const bow=EQUIPS[S.eq[S.hero].bow],hit=Math.max(dmg,bow?bow.atk:0);a.hp-=hit;if(a.hp<=0){a.dead=true;objs.push({t:'drop',au:0,k:'meat',x:a.x,y:a.y,got:false});say(hit>=a.max?'🏹 一擊必殺！獲得【鮮嫩野味肉】':'🍖 狩獵完成，獲得【鮮嫩野味肉】');}else{S.sn=Math.max(0,S.sn-22);say('💔 沒能一擊必殺！小動物痛苦掙扎，精神值大幅下降……');}save();}});
+objs.forEach(o=>{if(o.t==='tree'&&o.cd<=0&&Math.hypot(o.x-S.x,o.y-S.y)<50){o.cd=300;objs.push({t:'drop',au:0,k:'fruit',x:o.x+16,y:o.y+18,got:false});unlockPuz('p1');say('🌳 輕敲樹幹，掉下了一顆【清甜野果】！');}});}
+function showDlg(name,txt,btns){document.getElementById('dlgName').textContent=name;document.getElementById('dlgTxt').textContent=txt;const b=document.getElementById('dlgBtns');b.innerHTML='';btns.forEach(([label,fn])=>{const el=document.createElement('button');el.className='sbtn';el.textContent=label;el.onclick=()=>{document.getElementById('dlg').style.display='none';fn&&fn();};b.appendChild(el);});document.getElementById('dlg').style.display='block';}
+function doAct(){
+const t=objs.filter(o=>!o.got&&Math.hypot(o.x-S.x,o.y-S.y)<48).sort((a,b)=>Math.hypot(a.x-S.x,a.y-S.y)-Math.hypot(b.x-S.x,b.y-S.y))[0];
+if(!t)return say('附近沒有可互動的物件喔');
+if(t.t==='drop'){t.got=true;S.au+=(t.au||0);S.sg+=(t.sg||0);if(t.k)S.bag[t.k]=(S.bag[t.k]||0)+1;if(t.sg)unlockPuz('p2');say('✨ 拾取了 '+(t.sg?t.sg+' 薩岡星幣 ':'')+(t.au?t.au+' 奧斯汀幣 ':'')+(t.k?'【'+ITEMS[t.k].name+'】':''));save();}
+if(t.t==='chest'){t.got=true;S.au+=40;S.bag.potion_sn++;say('🎁 打開旅人木箱！獲得 40 奧斯汀幣與【清涼安神魔藥】！');save();}
+if(t.t==='grass'){t.got=true;S.bag[t.k]=(S.bag[t.k]||0)+1;if(t.k==='mint')S.quests[0].done=true;unlockPuz('p1');say('🌿 採集了【'+ITEMS[t.k].name+'】！');setTimeout(()=>t.got=false,12000);save();}
+if(t.t==='tree'&&t.cd<=0){t.cd=300;objs.push({t:'drop',au:0,k:'fruit',x:t.x+16,y:t.y+18,got:false});unlockPuz('p1');say('🌳 輕搖小樹，掉下了一顆【清甜野果】！');}
+if(t.t==='pot')showDlg('🍲 石頭營火料理鍋','溫暖營火劈啪作響！可打開袋子「手持材料」燉煮料理/魔藥，或在此歇息。',[['打開袋子手持',()=>openMenu('bag')],['營火旁歇息',()=>{S.sp=S.mSp;S.sn=Math.min(S.mSn,S.sn+35);say('🔥 烤火歇息片刻，體力與精神恢復了！');}],['先不用']]);
+if(t.t==='shrine')showDlg('💠 正六角柱型神廟',t.lit?'試煉已完成，聖劍玉石正散發微光。':'神廟表面裂開一道星光空間裂縫，要走進去接受試煉嗎？',t.lit?[['離開']]:[['走進空間裂縫',()=>enterShrine(t)],['先不進去']]);
+if(t.t==='npc'&&t.id==='maggie'){const q=S.quests[0],gift=S.hold[0],btns=[];
+if(gift)btns.push(['🎁 送出【'+ITEMS[gift].name+'】',()=>{S.hold.shift();S.au+=15;save();showDlg('🍭 瑪琪院長(5歲)','「哇！這份【'+ITEMS[gift].name+'】比亞蘭卿請的苦咖啡好吃一百倍！這 15 奧斯汀幣當回禮～」',[['不客氣！']]);}]);
+if(q.done&&!q.got)btns.push(['領取委託謝禮',()=>{q.got=true;S.au+=60;save();showDlg('🍭 瑪琪院長(5歲)','「太棒啦！這 60 奧斯汀幣給你，快去冒險筆記蓋金色 COMPLETE 印章吧！」',[['收下謝禮！']]);}]);
+else if(!q.done)btns.push(['接下委託',()=>say('📜 委託：採集「寧神薄荷」或通過東方神廟試煉')]);btns.push(['再聊聊']);
+showDlg('🍭 瑪琪院長(5歲)',q.got?'「聽說埃紙又寄信來問我『小孩』的事了……我才沒有小孩呢！」':(q.done?'「你辦到了對吧？快來領取你的奧斯汀幣謝禮！」':'「幫我採集『寧神薄荷』或通過東方神廟試煉，我會付你奧斯汀幣喔！」'),btns);}
+if(t.t==='npc'&&t.id==='scout')showDlg('🧭 公會偵察兵','「草原上有野生米悠凜！推搖桿按 B 精準側跳可觸發慢動作反擊，長按 Y 舉盾、短按 Y 盾反！」',[['明白了！']]);}
+function enterShrine(sh){showDlg('💠 塞爾薇的試煉空間','神秘聲音響起：「算你沒眼ㄆㄧㄚˊ錯過這道空間裂縫。回答我：聖劍原本的外表像什麼？」',[['一把生鏽菜刀！',()=>{sh.lit=true;S.shrine++;S.quests[0].done=true;S.gods.siren=true;S.godOn.siren=true;S.mHp+=20;S.hp=S.mHp;S.mp=S.mMp;unlockPuz('p3');save();say('💠 試煉通過！玉石刻痕+1、愛心上限+20、獲得未知神祇的眷顧！');}],['一把黃金大劍',()=>say('神秘聲音：「錯！再仔細看看勇者背上那把！」)]]);}
+function refreshHUD(){['Hp','Mp','Sp','Sn'].forEach(k=>{const v=Math.round(S[k.toLowerCase()]),mx=S['m'+k];document.getElementById('b'+k).style.width=Math.min(100,v/mx*100)+'%';document.getElementById('t'+k).textContent=v+'/'+mx;});document.getElementById('tAu').textContent=S.au;document.getElementById('tSg').textContent=S.sg;}
+function triggerRestHouse(){S.hp=Math.round(S.mHp*.5);S.sn=Math.max(40,S.sn);S.x=0;S.y=140;unlockPuz('p4');save();showDlg('🏠 新市鎮·旅人休養小屋(隱藏劇情)','力竭昏倒後，熱心的見習藥師將你扶進溫暖木屋床榻。桌上有散落的寧神薄荷，幫忙搗碎成安神藥湯吧！',[['🌿 幫忙搗藥(完成休養任務)',()=>{S.restDone=true;S.hp=S.mHp;S.sn=S.mSn;S.bag.potion_sn++;save();refreshHUD();showDlg('🌿 見習藥師','「謝謝你幫忙整理草藥！這瓶『清涼安神魔藥』送給你，隨時準備好就可以推開門繼續旅程囉！」',[['推開門重返草原！']]);}]]);}
+function update(){const h=ROSTER[S.hero],spd=h.spd*(dashT>0?2.6:(guard?0.45:(S.sn<=0?0.6:1)));
+if(dashT>0){S.x+=Math.cos(S.dir)*spd;S.y+=Math.sin(S.dir)*spd;}else if(Math.hypot(joy.x,joy.y)>0.08){const a=Math.atan2(joy.y,joy.x)+S.yaw,d=Math.hypot(joy.x,joy.y);S.x+=Math.cos(a)*spd*d;S.y+=Math.sin(a)*spd*d;}
+S.x=Math.max(-420,Math.min(420,S.x));S.y=Math.max(-420,Math.min(420,S.y));
+if(dashT>0)dashT--;if(atkT>0)atkT--;if(parryT>0)parryT--;if(slowT>0)slowT--;objs.forEach(o=>{if(o.cd>0)o.cd--;});
+if(S.godOn.siren&&S.z>0){if(S.glide)S.z=Math.min(75,S.z+1.5);else{S.z=Math.max(0,S.z+S.vz);S.vz*=0.85;if(Math.abs(S.vz)<0.1)S.vz=0;}}else if(S.z>0||S.vz>0){S.z=Math.max(0,S.z+S.vz);S.vz-=S.glide&&S.vz<0?0.05:0.25;if(S.z===0)S.glide=false;}
+document.getElementById('btnX').innerHTML=S.z>0?'X<br>飛行滑翔':'X<br>跳躍';
+if(S.z===0)S.sp=Math.min(S.mSp,S.sp+0.35);S.mp=Math.min(S.mMp,S.mp+0.1);if(S.godOn.philos)S.sn=Math.min(S.mSn,S.sn+0.15);refreshHUD();}
+function updateMobs(){const dt=slowT>0?0.35:1;
+animals.forEach(a=>{if(a.dead)return;if(--a.cd<=0){a.cd=90;const ag=Math.random()*6.28;a.vx=Math.cos(ag)*.45;a.vy=Math.sin(ag)*.45;}a.x=Math.max(-350,Math.min(350,a.x+a.vx*dt));a.y=Math.max(-350,Math.min(350,a.y+a.vy*dt));});
+mobs.forEach(m=>{if(!m.pure&&Math.hypot(S.x-m.x,S.y-m.y)<185&&(m.cd-=dt)<=0){m.cd=135;const a=Math.atan2(S.y-m.y,S.x-m.x);shots.push({x:m.x,y:m.y,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,ref:false});}});
+shots=shots.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;
+if(b.ref)mobs.forEach(m=>{if(!m.pure&&Math.hypot(b.x-m.x,b.y-m.y)<26){m.hp-=55;b.dead=true;if(m.hp<=0){m.pure=true;S.quests[1].done=true;objs.push({t:'drop',sg:15,k:'dust',x:m.x,y:m.y,got:false});say('✨ 反彈命中！米悠凜淨化並掉落薩岡星幣！');save();}}});
+else if(S.z<8&&Math.hypot(b.x-S.x,b.y-S.y)<18){if(dashT>0){slowT=95;b.dead=true;say('⚡ 精準閃避！觸發慢動作反擊！');}else if(guard){b.dead=true;S.sp=Math.max(0,S.sp-10);say('🛡️ 舉盾完美格擋！');}else{b.dead=true;S.hp=Math.max(0,S.hp-25);S.sn=Math.max(0,S.sn-(S.godOn.philos?5:22));if(S.hp<=0)triggerRestHouse();else say(S.sn<=0?'😱 精神耗盡進入恐慌狀態！能力暫時封印！':'💜 遭瘴氣擊中！愛心與精神下降');}}
+return !b.dead&&Math.abs(b.x)<450&&Math.abs(b.y)<450;});}
+const cam=(wx,wy)=>{const rx=wx-S.x,ry=wy-S.y,c=Math.cos(-S.yaw),s=Math.sin(-S.yaw),vx=rx*c-ry*s,vy=rx*s+ry*c;if(S.camMode===2){const sc=0.82*S.zoom;return{x:cv.width/2+vx*sc,y:cv.height*0.52+vy*sc,s:sc,v:true};}const off=S.camMode===1?12:0,dy=vy+off,sc=Math.max(0.25,Math.min(2.2,(1+dy*0.0024)*S.zoom));return{x:cv.width/2+vx*sc,y:cv.height*(S.camMode===1?0.56:0.65)+dy*0.64*sc,s:sc,v:dy<40};};
+function drawWorld(){const W=cv.width,H=cv.height,hor=S.camMode===2?0:(S.camMode===1?H*0.38:H*0.27);
+if(hor>0){const sg=ctx.createLinearGradient(0,0,0,hor);sg.addColorStop(0,'#b5d8ea');sg.addColorStop(.65,'#dcebd8');sg.addColorStop(1,'#f4eedc');ctx.fillStyle=sg;ctx.fillRect(0,0,W,hor);ctx.fillStyle='rgba(143,175,163,.55)';ctx.beginPath();ctx.moveTo(0,hor);for(let i=0;i<=6;i++)ctx.lineTo(W*i/6,hor-18-Math.sin(i*1.4+S.yaw*2)*16);ctx.lineTo(W,hor);ctx.fill();}
+const fg=ctx.createLinearGradient(0,hor,0,H);fg.addColorStop(0,'#8fb58e');fg.addColorStop(.5,'#729b75');fg.addColorStop(1,'#567d5c');ctx.fillStyle=fg;ctx.fillRect(0,hor,W,H-hor);
+[{x:-140,y:120,r:130,c:'rgba(182,210,164,.35)'},{x:150,y:-60,r:150,c:'rgba(102,145,108,.3)'},{x:0,y:40,r:170,c:'rgba(202,222,180,.28)'}].forEach(g=>{const p=cam(g.x,g.y);if(p.v){ctx.fillStyle=g.c;ctx.beginPath();ctx.ellipse(p.x,p.y,g.r*p.s,g.r*.55*p.s,0,0,7);ctx.fill();}});
+ctx.lineCap='round';ctx.strokeStyle='#7ec4cf';ctx.lineWidth=26*S.zoom;ctx.beginPath();for(let y=-380;y<=380;y+=40){const p=cam(-220+Math.sin(y*.012)*65,y);y===-380?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=4*S.zoom;ctx.stroke();
+for(let y=-200;y<=200;y+=36){const p=cam(Math.sin(y*.018)*28,y);if(p.v&&p.y>hor){ctx.fillStyle='#d4be98';ctx.beginPath();ctx.ellipse(p.x,p.y,18*p.s,9*p.s,.2,0,7);ctx.fill();}}
+motes.forEach(m=>{m.p+=.02;const p=cam(m.x+Math.sin(m.p)*15,m.y+Math.cos(m.p)*15);if(p.v&&p.y>hor){ctx.fillStyle='rgba(255,250,210,.72)';ctx.beginPath();ctx.arc(p.x,p.y-m.z*p.s,2.5*p.s,0,7);ctx.fill();}});
+[...objs].sort((a,b)=>cam(a.x,a.y).y-cam(b.x,b.y).y).forEach(o=>{const p=cam(o.x,o.y);if(!p.v||p.y<hor||o.got)return;
+if(o.t==='tree'){const s=p.s*o.s;ctx.fillStyle='#8c6849';ctx.fillRect(p.x-4*s,p.y-24*s,8*s,24*s);[['#558259',0,-38,24],['#73a372',-12,-30,18],['#89b882',12,-30,18],['#a4cfa0',0,-48,16]].forEach(([c,dx,dy,r])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(p.x+dx*s,p.y+dy*s,r*s,0,7);ctx.fill();});}
+if(o.t==='pot'){ctx.fillStyle='#4a4e54';ctx.beginPath();ctx.arc(p.x,p.y-8*p.s,10*p.s,0,3.14);ctx.fill();ctx.fillStyle=Math.sin(Date.now()/90)>0?'#ff9f43':'#ff6b6b';ctx.beginPath();ctx.arc(p.x,p.y-2*p.s,5*p.s,0,7);ctx.fill();}
+if(o.t==='npc'){const isM=o.id==='maggie';ctx.fillStyle=isM?'#f3a683':'#546de5';ctx.beginPath();ctx.arc(p.x,p.y-12*p.s,10*p.s,0,7);ctx.fill();ctx.fillStyle='#fff3e0';ctx.beginPath();ctx.arc(p.x,p.y-23*p.s,7*p.s,0,7);ctx.fill();ctx.fillStyle='#4a3b2c';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText(o.name,p.x,p.y-34*p.s);}
+if(o.t==='tower'){ctx.fillStyle='#c9b693';ctx.fillRect(p.x-16*p.s,p.y-85*p.s,32*p.s,85*p.s);ctx.fillStyle='#8c6f47';ctx.beginPath();ctx.moveTo(p.x-22*p.s,p.y-85*p.s);ctx.lineTo(p.x,p.y-115*p.s);ctx.lineTo(p.x+22*p.s,p.y-85*p.s);ctx.fill();}
+if(o.t==='shrine'){ctx.fillStyle=o.lit?'#5bc0be':'#8d99ae';ctx.fillRect(p.x-16*p.s,p.y-30*p.s,32*p.s,30*p.s);ctx.fillStyle=o.lit?'#a8f9ff':'#cbd5e1';ctx.beginPath();for(let i=0;i<6;i++){const a=i*1.05;ctx[i?'lineTo':'moveTo'](p.x+Math.cos(a)*18*p.s,p.y-30*p.s+Math.sin(a)*9*p.s);}ctx.closePath();ctx.fill();}
+if(o.t==='grass'||o.t==='drop'||o.t==='chest'){ctx.font=Math.round(18*p.s)+'px sans-serif';ctx.textAlign='center';ctx.fillText(o.t==='chest'?'🎁':(o.t==='drop'?(o.k?ITEMS[o.k].ico:'✦'):ITEMS[o.k].ico),p.x,p.y-4*p.s);}
+if(Math.hypot(o.x-S.x,o.y-S.y)<48){ctx.fillStyle='rgba(247,242,231,.92)';ctx.fillRect(p.x-26,p.y-48*p.s,52,15);ctx.fillStyle='#4a3b2c';ctx.font='bold 10px sans-serif';ctx.fillText('A 互動',p.x,p.y-37*p.s);}});
+animals.forEach(a=>{if(a.dead)return;const p=cam(a.x,a.y);if(p.v&&p.y>hor){ctx.fillStyle='#f5e6d3';ctx.beginPath();ctx.ellipse(p.x,p.y-7*p.s,10*p.s,7*p.s,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(p.x-3*p.s,p.y-15*p.s,2*p.s,5*p.s,0,0,7);ctx.ellipse(p.x+3*p.s,p.y-15*p.s,2*p.s,5*p.s,0,0,7);ctx.fill();}});
+mobs.forEach(m=>{const p=cam(m.x,m.y);if(p.v&&p.y>hor){ctx.fillStyle=m.pure?'#ffeaa7':'#6c5ce7';ctx.beginPath();ctx.arc(p.x,p.y-12*p.s,(m.pure?8:15)*p.s,0,7);ctx.fill();}});
+shots.forEach(b=>{const p=cam(b.x,b.y);if(p.v){ctx.fillStyle=b.ref?'#ffd166':'#a55eea';ctx.beginPath();ctx.arc(p.x,p.y-12*p.s,6*p.s,0,7);ctx.fill();}});
+if(slowT>0){ctx.strokeStyle='rgba(255,215,102,.55)';ctx.lineWidth=14;ctx.strokeRect(0,0,W,H);}
+if(S.sn<=0){ctx.strokeStyle='rgba(155,89,182,.55)';ctx.lineWidth=16;ctx.strokeRect(0,0,W,H);}}
+function drawHero(){if(S.camMode===1)return;const mv=Math.hypot(joy.x,joy.y)>0.1&&S.z===0,bob=mv?Math.abs(Math.sin(Date.now()/70))*4:0,hx=cv.width/2,hy=cv.height*(S.camMode===2?0.52:0.65),py=hy-S.z*1.3-bob,h=ROSTER[S.hero],eq=S.eq[S.hero];
+const col=eq.suit?EQUIPS[eq.suit].col:(eq.top?EQUIPS[eq.top].col:(S.hero==='oc'?S.ocColor:h.color));
+ctx.fillStyle='rgba(30,45,32,.3)';ctx.beginPath();ctx.ellipse(hx,hy+6,14,6,0,0,7);ctx.fill();
+if(S.z>2||S.godOn.siren){ctx.fillStyle='rgba(255,252,220,.92)';ctx.beginPath();ctx.ellipse(hx-18,py-14,16,6,-.35,0,7);ctx.ellipse(hx+18,py-14,16,6,.35,0,7);ctx.fill();}
+if(S.hero==='leon'){ctx.fillStyle='#8c9ba5';ctx.fillRect(hx+6,py-32,7,22);}
+ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(hx,py-24);ctx.lineTo(hx-14,py+5);ctx.lineTo(hx+14,py+5);ctx.closePath();ctx.fill();
+ctx.fillStyle='#fff6e5';ctx.beginPath();ctx.arc(hx,py-26,8,0,7);ctx.fill();ctx.fillStyle=h.hair;ctx.beginPath();ctx.arc(hx,py-28,8.5,3.14,6.28);ctx.fill();
+if(guard){ctx.strokeStyle='#74b9ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(hx,py-14,22,0,7);ctx.stroke();}
+if(atkT>0){ctx.strokeStyle='#ffd166';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(hx,py-12,36,S.dir-S.yaw-1,S.dir-S.yaw+1);ctx.stroke();}}
+function loop(){if(!paused){update();updateMobs();drawWorld();drawHero();}requestAnimationFrame(loop);}
+const closeModal=()=>{document.getElementById('modal').style.display='none';paused=false;};
+function snap(){paused=true;document.getElementById('bTabs').innerHTML='<b>📷 旅人留念(長按儲存)</b>';document.getElementById('bMain').innerHTML='<img src="'+cv.toDataURL()+'" style="width:100%;object-fit:contain;border-radius:12px">';document.getElementById('modal').style.display='flex';}
+function openMenu(t=tab){
+tab=t;paused=true;const ts=[['bag','🎒袋子'],['eq','⚔️裝備'],['quest','📜筆記'],['puz','🧩拼圖'],['role','👤夥伴'],['god','✨神明'],['save','💾存檔']];
+document.getElementById('bTabs').innerHTML=ts.map(([k,v])=>'<button class="bTab '+(t===k?'on':'')+'" data-t="'+k+'" onclick="openMenu(this.dataset.t)">'+v+'</button>').join('');
+const m=document.getElementById('bMain'),h=ROSTER[S.hero],col=S.hero==='oc'?S.ocColor:h.color,nm=S.hero==='oc'?(S.ocName||'旅人'):h.name;
+const prev='<div class="prev"><div style="text-align:center"><div style="width:38px;height:38px;border-radius:50%;background:'+col+';margin:0 auto 4px;border:3px solid #fff"></div><b>'+nm+'</b><br><small>💠 玉石刻痕：'+S.shrine+'</small></div></div>';
+if(t==='bag'){const it=ITEMS[selKey]||ITEMS.grass,hs=[0,1,2,3,4].map(i=>S.hold[i]?ITEMS[S.hold[i]].ico:'').join(' | ');
+const gHtml=Object.entries(ITEMS).map(([k,v])=>'<div class="slot '+(selKey===k?'sel':'')+'" data-k="'+k+'" onclick="selKey=this.dataset.k;openMenu()">'+v.ico+'<small>'+(S.bag[k]||0)+'</small></div>').join('');
+const bHtml='<button class="sbtn" onclick="holdItem(selKey)">🤲 手持追加</button>'+(S.hold.length?'<button class="sbtn" onclick="unhold()">[收] 收回手持</button>':'')+'<button class="sbtn" onclick="cookHold()">🍲 投入鍋中烹調</button><button class="sbtn" onclick="eat(selKey)">😋 食用/飲用</button><button class="sbtn" style="background:#e09f95" onclick="dropItem(selKey)">[刪] 丟棄 1 個</button>';
+m.innerHTML='<div class="grid">'+gHtml+'</div><div class="side">'+prev+'<div class="info"><b>'+it.ico+it.name+'</b><br><span style="color:#8c583a">❤️'+it.hp+' ✨'+it.mp+' ⚡'+it.sp+' 🌙'+it.sn+'</span><br>'+it.desc+'<br><small>手持('+S.hold.length+'/5)：'+hs+'</small>'+bHtml+'</div></div>';}
+if(t==='eq'){const cur=S.eq[S.hero],subs=[['wpn','武器'],['bow','弓箭'],['shd','盾牌'],['top','上衣'],['bot','下裝'],['shoe','鞋襪'],['suit','套裝']];
+const list=Object.entries(EQUIPS).filter(([,v])=>v.t===eqSub&&(!v.only||v.only===S.hero));
+const sBtns=subs.map(([k,v])=>'<button class="bTab '+(eqSub===k?'on':'')+'" style="padding:3px 5px;font-size:10px" data-s="'+k+'" onclick="eqSub=this.dataset.s;openMenu()">'+v+'</button>').join('');
+const eGrid=list.map(([k,v])=>'<div class="slot '+(cur[v.t]===k?'sel':'')+'" data-k="'+k+'" onclick="equipItem(this.dataset.k)">'+v.ico+'<span class="tag">'+v.sub+'</span><small>'+v.name.slice(0,3)+'</small></div>').join('');
+const wN=(EQUIPS[cur.wpn]&&EQUIPS[cur.wpn].name)||'無',bN=(EQUIPS[cur.bow]&&EQUIPS[cur.bow].name)||'無',sN=(EQUIPS[cur.shd]&&EQUIPS[cur.shd].name)||'無';
+const cN=cur.suit?EQUIPS[cur.suit].name+'(連身覆蓋)':(((EQUIPS[cur.top]&&EQUIPS[cur.top].name)||'無')+'/'+((EQUIPS[cur.bot]&&EQUIPS[cur.bot].name)||'無'));
+m.innerHTML='<div style="width:55%;display:flex;flex-direction:column;gap:4px"><div style="display:flex;flex-wrap:wrap;gap:2px">'+sBtns+'</div><div class="grid" style="width:100%;flex:1">'+eGrid+'</div></div><div class="side">'+prev+'<div class="info"><b>已裝備：</b><br>武器：'+wN+'<br>弓/盾：'+bN+'/'+sN+'<br>衣物：'+cN+'</div></div>';}
+if(t==='quest'){const q=S.quests.find(x=>x.id===selQ)||S.quests[0],qList=S.quests.map(x=>'<div class="qRow '+(x.id===q.id?'sel':'')+'" data-q="'+x.id+'" onclick="selQ=this.dataset.q;openMenu()"><b>'+x.t+'</b><br><small>'+x.loc+'</small>'+(x.done?'<span class="stamp">COMPLETE</span>':'')+'</div>').join('');
+m.innerHTML='<div style="width:55%;overflow-y:auto">'+qList+'</div><div class="side"><div class="prev" style="font-size:11px;padding:6px;text-align:center">📍 '+q.loc+'<br>委託人：'+q.npc+'</div><div class="info"><b>'+q.t+'</b><br>'+q.desc+'</div></div>';}
+if(t==='puz'){const p=PUZZLES.find(x=>x.id===selP)||PUZZLES[0],ok=S.puz[p.id];
+m.innerHTML='<div class="grid" style="grid-template-columns:repeat(2,1fr)">'+PUZZLES.map((x,i)=>'<div class="slot '+(selP===x.id?'sel':'')+'" style="opacity:'+(S.puz[x.id]?1:.45)+'" data-p="'+x.id+'" onclick="selP=this.dataset.p;openMenu()">'+(S.puz[x.id]?'🧩':'🔒')+'<small>碎片 '+(i+1)+'</small></div>').join('')+'</div><div class="side"><div class="info"><b>'+(ok?p.t:'❓ 尚未解鎖的記憶')+'</b><br><br>'+(ok?p.txt:p.clue)+'</div></div>';}
+if(t==='role'){m.innerHTML='<div class="grid">'+Object.entries(ROSTER).map(([k,v])=>'<div class="slot '+(S.hero===k?'sel':'')+'" data-r="'+k+'" onclick="S.hero=this.dataset.r;save();openMenu()">👤<small>'+v.name.slice(0,2)+'</small></div>').join('')+'</div><div class="side">'+prev+'<div class="info">'+h.desc+'</div></div>';}
+if(t==='god'){const gGrid=Object.entries(GODS).map(([k,v])=>'<div class="slot '+(S.godOn[k]?'sel':'')+'" data-g="'+k+'" onclick="toggleGod(this.dataset.g)">'+(S.gods[k]?v.ico:'❓')+'<small>'+(S.gods[k]?v.name.slice(0,4):'未知加護')+'</small></div>').join('');
+const gTxt=Object.entries(GODS).filter(([k])=>S.gods[k]).map(([k,v])=>'<br><b>'+v.name+'</b>('+(S.godOn[k]?'開':'關')+'):'+v.desc).join('')||'<br>(目前尚未獲得任何加護)';
+m.innerHTML='<div class="grid" style="grid-template-columns:repeat(2,1fr)">'+gGrid+'</div><div class="side"><div class="info"><b>✨ 神祇與聖獸祭壇</b><br>通過神廟試煉或推進旅途可感應加護。<br>'+gTxt+'</div></div>';}
+if(t==='save'){m.innerHTML='<div class="side" style="width:100%"><button class="sbtn" onclick="doSave()">💾 手動存檔</button><button class="sbtn" onclick="doExp()">📋 匯出 JSON 存檔碼</button><button class="sbtn" style="background:#e09f95" onclick="doRst()">[刪] 重置存檔</button></div>';}
+document.getElementById('modal').style.display='flex';}
+const doSave=()=>{save();say('💾 已存檔！');},doExp=()=>{navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(S));say('📋 已複製 JSON 存檔碼');},doRst=()=>{if(confirm('確定重置？')){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}};
+function toggleGod(k){if(S.gods[k]){S.godOn[k]=!S.godOn[k];save();openMenu('god');}else say('✨ 尚未感應到此加護');}
+function equipItem(k){const e=EQUIPS[k];if(!e||(e.only&&e.only!==S.hero))return say('⚠️ 僅專屬角色可使用！');const c=S.eq[S.hero];if(e.t==='suit'){c.top='';c.bot='';c.shoe='';c.suit=k;}else{if(['top','bot','shoe'].includes(e.t))c.suit='';c[e.t]=k;}save();openMenu('eq');say('⚔️ 已裝備【'+e.name+'】！');}
+function holdItem(k){if(!(S.bag[k]>0))return say('袋子裡沒有這個喔！');if(S.hold.length>=5)return say('🤲 雙手最多捧 5 個！');S.bag[k]--;S.hold.push(k);openMenu('bag');}
+function unhold(){if(!S.hold.length)return;const k=S.hold.pop();S.bag[k]=(S.bag[k]||0)+1;openMenu('bag');say('[收] 已將手持物品收回袋子');}
+function dropItem(k){if(!(S.bag[k]>0))return say('沒有可丟棄的物品');S.bag[k]--;save();openMenu('bag');say('[刪] 丟棄了 1 個【'+ITEMS[k].name+'】');}
+function cookHold(){if(!S.hold.length)return say('請先點「🤲 手持追加」捧起材料！');if(!objs.some(o=>o.t==='pot'&&Math.hypot(o.x-S.x,o.y-S.y)<65))return say('🔥 要走到「石頭營火料理鍋」旁邊才能開火喔！');const hs=[...S.hold];S.hold=[];let res='dubious';if(hs.includes('dust'))res='potion_mp';else if(hs.includes('mint')&&!hs.includes('meat'))res='potion_sn';else if(hs.includes('meat'))res='roast';else if(hs.includes('grass')||hs.includes('fruit'))res='stew';S.bag[res]=(S.bag[res]||0)+1;selKey=res;save();openMenu('bag');say('🍲 烹調成功！做出了【'+ITEMS[res].name+'】！');}
+function eat(k){if(!(S.bag[k]>0))return say('袋子裡沒有這個喔！');S.bag[k]--;const it=ITEMS[k];['hp','mp','sp','sn'].forEach(x=>S[x]=Math.max(0,Math.min(S['m'+x],S[x]+it[x])));refreshHUD();save();openMenu('bag');say('😋 使用了【'+it.name+'】！');}
+function initOC(){if(!S.ocName){paused=true;document.getElementById('bTabs').innerHTML='<b>✨ 創建原創旅人 (OC)</b>';document.getElementById('bMain').innerHTML='<div class="side" style="width:100%"><input id="inN" placeholder="輸入旅人名字" style="padding:8px;border-radius:8px;border:1.5px solid #cbb894"><input id="inC" type="color" value="#d9826c" style="height:40px"><button id="goBtn" class="sbtn">出發冒險！</button></div>';document.getElementById('goBtn').onclick=()=>{S.ocName=document.getElementById('inN').value||'旅人';S.ocColor=document.getElementById('inC').value;save();closeModal();};document.getElementById('modal').style.display='flex';}}
+const resize=()=>{cv.width=window.innerWidth||360;cv.height=window.innerHeight||640;};window.onresize=resize;resize();drawWorld();drawHero();initOC();loop();
+</script></body></html>
